@@ -103,3 +103,9 @@ def test_tapa_una_clave_entre_triples_comillas_aunque_ocupe_varias_lineas():
     codigo = 'CLAVE = """pk_prueba"""\nTOKEN = \'\'\'linea1\nlinea2\'\'\'\nx = 1'
     esperado = 'CLAVE = """<API_KEY>"""\nTOKEN = \'\'\'<API_KEY>\'\'\'\nx = 1'
     assert tapar_secretos(codigo) == esperado
+
+
+def test_tapa_toda_la_clave_aunque_tenga_comillas_escapadas():
+    codigo = 'CLAVE = "ab\\"cd"\ndatos = {"token": "x\\"y"}'
+    esperado = 'CLAVE = "<API_KEY>"\ndatos = {"token": "<API_KEY>"}'
+    assert tapar_secretos(codigo) == esperado

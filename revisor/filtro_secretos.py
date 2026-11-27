@@ -11,13 +11,17 @@ PALABRAS_DE_SECRETO = {
     "clave", "key", "apikey", "secret", "token", "password", "contrasena",
 }
 
+# Contenido de una cadena de una línea: cualquier carácter menos la comilla que la
+# abrió, y las secuencias escapadas como \" cuentan como parte del valor.
+VALOR = r"(?:\\.|(?!(?P=q))[^\\\n])+"
+
 # Asignación o argumento: CLAVE = "x", password="x", self.token = "x", TOKEN = b"x".
 # La cadena puede tener prefijo (f, b, r, u o dos de ellos, como rb).
 # El nombre debe empezar la línea o ir después de un espacio, "(", "," o ".",
 # para no confundirlo con una palabra dentro de un texto, como en print("clave: " + x).
 ASIGNACION = re.compile(
     r"(?m)(?P<antes>(?:^|(?<=[\s(,.]))(?P<nombre>[A-Za-z_]\w*)\s*=\s*"
-    r"[rRbBuUfF]{0,2}(?P<q>[\"']))[^\"'\n]+(?P=q)"
+    r"[rRbBuUfF]{0,2}(?P<q>[\"']))" + VALOR + r"(?P=q)"
 )
 # Asignación con triples comillas, que puede ocupar varias líneas: CLAVE = """x""".
 TRIPLES_COMILLAS = re.compile(
@@ -26,7 +30,9 @@ TRIPLES_COMILLAS = re.compile(
 )
 # Llave de diccionario entre comillas: "api_key": "x".
 LLAVE_DE_DICCIONARIO = re.compile(
-    r"(?P<antes>(?P<q0>[\"'])(?P<nombre>[A-Za-z_]\w*)(?P=q0)\s*:\s*(?P<q>[\"']))[^\"'\n]+(?P=q)"
+    r"(?P<antes>(?P<q0>[\"'])(?P<nombre>[A-Za-z_]\w*)(?P=q0)\s*:\s*(?P<q>[\"']))"
+    + VALOR
+    + r"(?P=q)"
 )
 CORREO = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # Separa un nombre en palabras por "_", por mayúsculas y por números:
