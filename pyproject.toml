@@ -5,7 +5,8 @@ description = "Revisor de seguridad con IA: filtro que tapa claves y correos (HU
 requires-python = ">=3.12"
 
 [tool.ruff]
-line-length = 100
+# Largo de línea por defecto (88). El agente lo había subido a 100 y eso solo escondía avisos.
+line-length = 88
 target-version = "py312"
 
 [tool.ruff.lint]

@@ -5,8 +5,11 @@ MARCA_CLAVE = "<API_KEY>"
 MARCA_CORREO = "<CORREO>"
 ERROR_NO_ES_TEXTO = "El código debe ser texto (str)"
 
-# Palabras que, dentro del nombre de una variable o llave, indican que su valor es secreto.
-PALABRAS_DE_SECRETO = {"clave", "key", "apikey", "secret", "token", "password", "contrasena"}
+# Palabras que, dentro del nombre de una variable o llave, indican que su valor
+# es secreto.
+PALABRAS_DE_SECRETO = {
+    "clave", "key", "apikey", "secret", "token", "password", "contrasena",
+}
 
 # Asignación o argumento: CLAVE = "x", password="x", self.token = "x".
 # El nombre debe empezar la línea o ir después de un espacio, "(", "," o ".",
@@ -38,7 +41,10 @@ def es_nombre_de_secreto(nombre: str) -> bool:
 
 
 def _tapar_valor_si_es_secreto(coincidencia: re.Match) -> str:
-    """Cambia el valor por MARCA_CLAVE si el nombre es de una clave; si no, lo deja igual."""
+    """Cambia el valor por MARCA_CLAVE si el nombre es de una clave.
+
+    Si el nombre no es de una clave, devuelve el texto encontrado sin cambios.
+    """
     if not es_nombre_de_secreto(coincidencia.group("nombre")):
         return coincidencia.group(0)
     return coincidencia.group("antes") + MARCA_CLAVE + coincidencia.group("q")
