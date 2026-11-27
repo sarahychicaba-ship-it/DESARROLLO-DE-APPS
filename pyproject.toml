@@ -8,6 +8,8 @@ requires-python = ">=3.12"
 # Largo de línea por defecto (88). El agente lo había subido a 100 y eso solo escondía avisos.
 line-length = 88
 target-version = "py312"
+# El borrador de la IA se guarda tal como llegó, como evidencia; no es código del proyecto.
+extend-exclude = ["docs/borrador_ia"]
 
 [tool.ruff.lint]
 # E: estilo, F: errores, B: errores probables, S: seguridad (bandit)
