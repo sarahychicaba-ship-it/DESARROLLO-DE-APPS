@@ -1,0 +1,14 @@
+C4Context
+  title Contexto del revisor de seguridad
+  Person(dev, "Desarrolladora", "Sube cambios a la tienda")
+  Person(lider, "Líder técnica", "Decide qué se une")
+  System(revisor, "Revisor de seguridad con IA", "Revisa cada pull request")
+  System_Ext(github, "GitHub", "Repositorio de la tienda")
+  System_Ext(claude, "API de Claude", "Modelo de lenguaje")
+  System_Ext(slack, "Slack", "Avisos al equipo")
+  Rel(dev, github, "Abre pull requests")
+  Rel(github, revisor, "Avisa")
+  Rel(revisor, claude, "Envía el código")
+  Rel(revisor, github, "Comenta")
+  Rel(revisor, slack, "Avisa de fallas graves")
+  Rel(lider, github, "Revisa")

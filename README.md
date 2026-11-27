@@ -14,7 +14,7 @@ Lo que ya funciona es ese filtro (historia HU-04). La función `tapar_secretos` 
 | `enviar_factura("cliente.prueba@correo.com")` | `enviar_factura("<CORREO>")` |
 | `config = {'Api_Key': 'abc123', 'modo': 'prueba'}` | `config = {'Api_Key': '<API_KEY>', 'modo': 'prueba'}` |
 
-El contrato completo de la función, con sus casos límite y lo que todavía no hace, está en [docs/contrato_hu04.md](docs/contrato_hu04.md).
+El contrato completo de la función, con sus casos límite y lo que todavía no hace, está en [docs/contrato_hu04.md](docs/contrato_hu04.md). Los documentos de todos los módulos (propuesta, requisitos, diseño, revisión de seguridad y pruebas) están ordenados en [docs/LEEME.md](docs/LEEME.md), y el informe final en [informe_final.pdf](informe_final.pdf).
 
 ## Requisitos
 
@@ -43,7 +43,13 @@ El archivo `.env.example` dice qué variable usará el revisor cuando se conecte
 
 ## Ejecución
 
-Para ver qué texto le llegaría a la IA, se le pasa un archivo al revisor:
+Para ver qué texto le llegaría a la IA, se le pasa un archivo al revisor. Para la demostración hay un archivo inventado listo en `demo/pagos.py`:
+
+```bash
+python -m revisor demo/pagos.py
+```
+
+Con cualquier otro archivo:
 
 ```bash
 python -m revisor ruta/del/archivo.py
@@ -110,7 +116,13 @@ revisor-seguridad-ia/
 │   ├── test_configuracion.py
 │   ├── test_filtro_secretos.py
 │   └── test_reglas_semana7.py
+├── demo/
+│   └── pagos.py              # archivo inventado para la demostración
 ├── docs/
+│   ├── LEEME.md              # índice de los documentos de cada módulo
+│   ├── modulos/              # PDF de las semanas 1 a 4
+│   ├── verificacion_S3/      # programas que revisaron los requisitos
+│   ├── verificacion_S4/      # programas que revisaron el diseño
 │   ├── borrador_ia/          # borrador de pruebas de la IA (semana 7), sin revisar
 │   ├── contrato_hu04.md      # contrato de la función, de la semana 5
 │   └── revision_ia_semana6.md  # respuesta de la IA en la revisión de la semana 6
@@ -118,6 +130,7 @@ revisor-seguridad-ia/
 ├── .gitignore
 ├── bitacora_ia.md            # cómo usé la IA y qué decidí en cada paso
 ├── revision_seguridad.md     # informe de revisión de código y seguridad
+├── informe_final.pdf         # informe final del proyecto integrador
 ├── registro_pruebas.md       # tabla de casos y pruebas de la IA (semana 7)
 ├── pyproject.toml            # configuración de ruff
 ├── pytest.ini

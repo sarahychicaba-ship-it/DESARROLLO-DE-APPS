@@ -1,0 +1,6 @@
+GET   /repos/{repo}/pulls/{numero}/files                 HU-01  200; 404
+POST  https://api.anthropic.com/v1/messages              HU-02  200; 401; 429; 529
+POST  /repos/{repo}/issues/{numero}/comments              HU-01  201; 403
+POST  /repos/{repo}/issues/{numero}/labels                HU-01  200; 404
+POST  /repos/{repo}/pulls/{numero}/reviews  {"event": "APPROVE"} si no hay hallazgos   HU-01  200; 422
+POST  /repos/{repo}/issues                                HU-08  201; 403

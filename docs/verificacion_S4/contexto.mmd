@@ -1,0 +1,17 @@
+flowchart TB
+  dev["<b>Desarrolladora o desarrollador</b><br/>[Persona]<br/>Sube cambios de la tienda y corrige las fallas"]
+  lider["<b>Líder técnica</b><br/>[Persona]<br/>Decide si se une un cambio y mira el resumen del mes"]
+  github["<b>GitHub</b><br/>[Sistema externo]<br/>Guarda el código, los pull requests y los comentarios"]
+  revisor["<b>Revisor de seguridad con IA</b><br/>[Sistema]<br/>Revisa cada pull request y comenta las fallas"]
+  claude["<b>API de Claude (Anthropic)</b><br/>[Sistema externo]<br/>Revisa el código ya sin claves ni datos de clientes"]
+  dev -->|"Abre pull requests y descarta avisos<br/>[navegador web]"| github
+  lider -->|"Lee los hallazgos y el resumen mensual<br/>[navegador web]"| github
+  github -->|"Lo pone a correr al abrir o cambiar un pull request<br/>[GitHub Actions]"| revisor
+  revisor -->|"Envía el código sin claves ni correos y recibe los hallazgos<br/>[HTTPS, API REST]"| claude
+  revisor -->|"Publica el comentario con los hallazgos y las etiquetas<br/>[HTTPS, API REST de GitHub]"| github
+  classDef persona fill:#08427B,color:#fff,stroke:#052E56
+  classDef sistema fill:#1168BD,color:#fff,stroke:#0B4884
+  classDef externo fill:#999999,color:#fff,stroke:#6B6B6B
+  class dev,lider persona
+  class revisor sistema
+  class github,claude externo

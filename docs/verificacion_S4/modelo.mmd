@@ -1,0 +1,45 @@
+erDiagram
+  direction LR
+  PULL_REQUEST ||--o{ REVISION : "tiene"
+  REVISION ||--o{ HALLAZGO : "encuentra"
+  REVISION ||--o{ ARCHIVO_EXCLUIDO : "deja por fuera"
+  HALLAZGO ||--o| DESCARTE : "puede tener"
+  PULL_REQUEST {
+    int numero PK
+    string titulo
+    string autor
+    datetime fecha_apertura
+    string estado
+  }
+  REVISION {
+    int id PK
+    int pr_numero FK
+    datetime fecha
+    int duracion_segundos
+    int tokens_usados
+    string estado
+  }
+  HALLAZGO {
+    int id PK
+    int revision_id FK
+    string archivo
+    int linea "puede ir vacía"
+    string tipo
+    string gravedad
+    string explicacion
+    string correccion
+    string estado
+  }
+  DESCARTE {
+    int id PK
+    int hallazgo_id FK "único"
+    string usuario
+    datetime fecha
+    string motivo
+  }
+  ARCHIVO_EXCLUIDO {
+    int id PK
+    int revision_id FK
+    string ruta
+    string razon
+  }

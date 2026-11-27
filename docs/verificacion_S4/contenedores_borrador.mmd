@@ -1,0 +1,16 @@
+C4Container
+  title Contenedores del revisor de seguridad
+  Person(dev, "Desarrolladora")
+  System_Ext(github, "GitHub")
+  System_Ext(claude, "API de Claude")
+  System_Boundary(sis, "Revisor de seguridad con IA") {
+    Container(flujo, "Flujo de revisión", "GitHub Actions", "Se activa con cada pull request")
+    Container(revisor, "Revisor", "Python 3.12", "Arma el prompt y publica el resultado")
+    ContainerDb(db, "Base de hallazgos", "PostgreSQL", "Guarda revisiones y hallazgos")
+  }
+  Rel(dev, github, "Abre pull requests")
+  Rel(github, flujo, "Dispara")
+  Rel(flujo, revisor, "Ejecuta")
+  Rel(revisor, claude, "Envía el diff completo")
+  Rel(revisor, db, "Guarda")
+  Rel(revisor, github, "Comenta")

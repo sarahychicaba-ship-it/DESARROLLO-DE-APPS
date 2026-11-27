@@ -8,8 +8,9 @@ requires-python = ">=3.12"
 # Largo de línea por defecto (88). El agente lo había subido a 100 y eso solo escondía avisos.
 line-length = 88
 target-version = "py312"
-# El borrador de la IA se guarda tal como llegó, como evidencia; no es código del proyecto.
-extend-exclude = ["docs/borrador_ia"]
+# El borrador de la IA y los programas de verificación de las semanas 3 y 4 se guardan
+# tal como se usaron, como evidencia; no son código del proyecto.
+extend-exclude = ["docs/borrador_ia", "docs/verificacion_S3", "docs/verificacion_S4"]
 
 [tool.ruff.lint]
 # E: estilo, F: errores, B: errores probables, S: seguridad (bandit)
@@ -19,3 +20,5 @@ select = ["E", "F", "B", "S"]
 # pytest comprueba con assert; S101 solo tiene sentido en el código que corre en producción,
 # donde python -O quitaría los assert.
 "tests/*" = ["S101"]
+# El archivo de la demo trae claves de mentira a propósito, para mostrar cómo se tapan.
+"demo/*" = ["S105"]

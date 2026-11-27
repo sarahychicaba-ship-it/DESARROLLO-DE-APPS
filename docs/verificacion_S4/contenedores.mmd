@@ -1,0 +1,23 @@
+flowchart TB
+  dev["<b>Desarrolladora o desarrollador</b><br/>[Persona]"]
+  github["<b>GitHub</b><br/>[Sistema externo]<br/>Pull requests, comentarios, etiquetas e issues"]
+  claude["<b>API de Claude (Anthropic)</b><br/>[Sistema externo]<br/>Modelo de lenguaje"]
+  subgraph sis["Revisor de seguridad con IA [Sistema]"]
+    flujo["<b>Flujo de revisión</b><br/>[Contenedor: GitHub Actions, YAML]<br/>Arranca con cada pull request y con cada comentario /descartar"]
+    filtro["<b>Filtro de secretos</b><br/>[Contenedor: Python 3.12 y detect-secrets]<br/>Tapa claves y correos y deja por fuera .env y .db"]
+    revisor["<b>Revisor</b><br/>[Contenedor: Python 3.12]<br/>Arma el prompt, lee la respuesta y escribe el comentario"]
+    resumen["<b>Resumen mensual</b><br/>[Contenedor: GitHub Actions programado y Python 3.12]<br/>Cuenta los hallazgos del mes"]
+  end
+  dev -->|"Abre pull requests y escribe /descartar<br/>[navegador web]"| github
+  github -->|"Lo activa al abrir o actualizar un pull request<br/>[evento pull_request]"| flujo
+  flujo -->|"Le pasa los archivos cambiados<br/>[llamada en Python]"| filtro
+  filtro -->|"Le entrega el código ya sin claves ni correos<br/>[llamada en Python]"| revisor
+  revisor -->|"Envía el código limpio y recibe los hallazgos<br/>[HTTPS, API REST]"| claude
+  revisor -->|"Publica el comentario y la etiqueta<br/>[HTTPS, API REST de GitHub]"| github
+  resumen -->|"Lee los comentarios del mes y crea el issue del resumen<br/>[HTTPS, API REST de GitHub]"| github
+  classDef persona fill:#08427B,color:#fff,stroke:#052E56
+  classDef contenedor fill:#438DD5,color:#fff,stroke:#2E6295
+  classDef externo fill:#999999,color:#fff,stroke:#6B6B6B
+  class dev persona
+  class flujo,filtro,revisor,resumen contenedor
+  class github,claude externo

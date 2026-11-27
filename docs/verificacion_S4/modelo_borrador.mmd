@@ -1,0 +1,10 @@
+erDiagram
+  PULL_REQUEST ||--o{ REVISION : tiene
+  REVISION ||--o{ HALLAZGO : encuentra
+  HALLAZGO ||--o{ DESCARTE : tiene
+  RESUMEN_MENSUAL ||--o{ HALLAZGO : agrupa
+  PULL_REQUEST { int numero PK  string titulo  string autor  string rama  datetime fecha }
+  REVISION { int id PK  int pr_numero FK  datetime fecha  string estado  string diff_enviado }
+  HALLAZGO { int id PK  int revision_id FK  string archivo  int linea  string fragmento_codigo  string tipo  string gravedad  string explicacion  string correccion  string estado }
+  DESCARTE { int id PK  int hallazgo_id FK  string usuario  datetime fecha  string motivo }
+  RESUMEN_MENSUAL { string mes PK  int total  int corregidos }
