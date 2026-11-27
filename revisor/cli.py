@@ -17,8 +17,8 @@ def main(argumentos: list[str]) -> int:
             Debe ser una sola ruta de archivo.
 
     Returns:
-        0 si todo salió bien, 1 si el archivo no existe y 2 si no se dio
-        exactamente un archivo.
+        0 si todo salió bien, 1 si el archivo no existe o no está guardado en
+        UTF-8, y 2 si no se dio exactamente un archivo.
     """
     if len(argumentos) != 1:
         print(USO, file=sys.stderr)
@@ -27,6 +27,10 @@ def main(argumentos: list[str]) -> int:
     if not ruta.is_file():
         print(f"No se encontró el archivo: {ruta}", file=sys.stderr)
         return 1
-    texto = ruta.read_text(encoding="utf-8")
+    try:
+        texto = ruta.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        print(f"El archivo no está guardado en UTF-8: {ruta}", file=sys.stderr)
+        return 1
     print(tapar_secretos(texto), end="")
     return 0
