@@ -118,3 +118,14 @@ def test_un_texto_muy_largo_se_procesa_en_menos_de_un_segundo():
     inicio = time.perf_counter()
     assert tapar_secretos(codigo) == codigo
     assert time.perf_counter() - inicio < 1
+
+
+def test_no_confunde_con_correo_algo_sin_dominio_real():
+    codigo = "c = a@b.T\nd = x@y.1"
+    assert tapar_secretos(codigo) == codigo
+
+
+def test_sigue_tapando_correos_con_dominio_de_dos_letras_o_mas():
+    codigo = "soporte = ana@smartfix.co\nventas = luis@correo.empresa.com.co"
+    esperado = "soporte = <CORREO>\nventas = <CORREO>"
+    assert tapar_secretos(codigo) == esperado
