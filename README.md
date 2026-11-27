@@ -2,86 +2,129 @@
 
 Proyecto final del Seminario de Inteligencia Artificial Aplicada al Ciclo de Vida del Software (FET).
 
-Estudiante: Sarahy Tatiana Chica
+## Qué es
 
-El revisor mira cada pull request de una tienda en línea hecha en Python con Flask y SQLite, y avisa si encuentra fallas de seguridad: consultas que dejan entrar sin contraseña (inyección SQL), claves escritas en el código y contraseñas guardadas sin cifrar. Según el documento de diseño de la semana 4, corre en GitHub Actions y envía el código a la API de Claude, pero antes pasa por un **filtro de secretos** que tapa las claves y los correos. Esta funcionalidad es la primera pieza de ese filtro.
+Es un revisor que mira cada pull request de una tienda en línea hecha en Python con Flask y SQLite, y avisa si encuentra fallas de seguridad, como consultas que dejan entrar sin contraseña, claves escritas en el código o contraseñas guardadas sin cifrar. Según el diseño de la semana 4, el revisor envía el código a la API de Claude, pero antes lo pasa por un **filtro de secretos** que tapa las claves y los correos para que no salgan de la tienda.
 
-## Funcionalidad de la semana 5
+Lo que ya funciona es ese filtro (historia HU-04). La función `tapar_secretos` recibe el texto de un archivo y devuelve el mismo texto con cada clave cambiada por `<API_KEY>` y cada correo cambiado por `<CORREO>`:
 
-### Historia de usuario
+| Antes | Después |
+|---|---|
+| `CLAVE_PASARELA = "pk_prueba_51Hx"` | `CLAVE_PASARELA = "<API_KEY>"` |
+| `enviar_factura("cliente.prueba@correo.com")` | `enviar_factura("<CORREO>")` |
+| `config = {'Api_Key': 'abc123', 'modo': 'prueba'}` | `config = {'Api_Key': '<API_KEY>', 'modo': 'prueba'}` |
 
-**HU-04 (Must).** Como líder técnica, quiero que las claves y los datos de los clientes se tapen antes de enviar el código a la IA para que no salgan de la tienda.
+El contrato completo de la función, con sus casos límite y lo que todavía no hace, está en [docs/contrato_hu04.md](docs/contrato_hu04.md).
 
-**Criterios de aceptación**
+## Requisitos
 
-- **Escenario 1: datos reemplazados.** Dado que pedidos.py tiene el correo «cliente.prueba@correo.com» y la clave «pk_prueba_51Hx», cuando se prepara el envío a la IA, entonces en el texto que se envía aparecen `<CORREO>` y `<API_KEY>` en vez de los datos reales.
-- **Escenario 2 (error): base de datos en el cambio.** Dado que el pull request incluye el archivo tienda_prueba.db, cuando se prepara el envío, entonces ese archivo no se envía. *Este escenario es de otra función (decidir qué archivos se envían) y queda para la siguiente entrega; ver «Lo que no hace».*
+- Python 3.12 o superior.
+- Git, para clonar el repositorio.
+- No necesita internet ni base de datos para funcionar. La única librería es pytest, para las pruebas.
 
-### Contrato de la función
-
-**Nombre y firma**
-
-```python
-def tapar_secretos(codigo: str) -> str
-```
-
-Archivo: `revisor/filtro_secretos.py`
-
-**Qué recibe**
-
-El texto de un archivo de código (`str`), tal como viene en el pull request.
-
-**Qué devuelve**
-
-Un texto **nuevo** (`str`), igual al que recibió, con dos cambios:
-
-1. Cada correo electrónico queda como `<CORREO>`.
-2. Cada valor entre comillas que se le asigna a un nombre de clave (ver la regla en «Supuestos y casos límite») queda como `<API_KEY>`, conservando las comillas. Sirve con `=` y con `:` (diccionarios), y sin importar mayúsculas.
-
-Todo lo demás queda exactamente igual, incluidos los saltos de línea.
-
-**Supuestos y casos límite**
-
-- Texto vacío: devuelve `""`.
-- Texto sin claves ni correos: lo devuelve igual.
-- Si la clave se lee del entorno (`os.environ["CLAVE_PASARELA"]`), no hay ningún valor escrito y no se tapa nada.
-- Comillas simples o dobles, y nombres en mayúsculas o minúsculas: se tapan igual.
-- Varios correos o claves en la misma línea: se tapan todos.
-- Un valor vacío (`CLAVE = ""`) no se tapa, porque no hay nada que proteger.
-- El nombre se separa en palabras por `_` y por mayúsculas (`CLAVE_PASARELA`, `apiKey`). Solo se tapa si una de esas palabras es `clave`, `key`, `apikey`, `secret`, `token`, `password` o `contrasena`. Por eso `monkey = "banano"` no se tapa, aunque contenga «key».
-- Un correo al final de una frase conserva el punto: `soporte@tienda.com.` queda como `<CORREO>.`.
-- Solo se tapan dos formas: una asignación o un argumento (`CLAVE = "..."`, `password="..."`), donde el nombre empieza la línea o va después de un espacio, `(`, `,` o `.`, y una llave de diccionario entre comillas (`"api_key": "..."`). Un texto que solo menciona la palabra, como `print("clave: " + x)`, queda igual.
-- Error: si lo que recibe no es texto (`None`, un número o `bytes`), lanza `TypeError` con el mensaje `El código debe ser texto (str)`.
-
-**Ejemplos (entrada → salida)**
-
-| # | Entrada | Salida |
-|---|---|---|
-| 1 | `CLAVE_PASARELA = "pk_prueba_51Hx"` | `CLAVE_PASARELA = "<API_KEY>"` |
-| 2 | `enviar_factura("cliente.prueba@correo.com")` | `enviar_factura("<CORREO>")` |
-| 3 | `config = {'Api_Key': 'abc123', 'modo': 'prueba'}` | `config = {'Api_Key': '<API_KEY>', 'modo': 'prueba'}` |
-| 4 | `CLAVE_PASARELA = os.environ["CLAVE_PASARELA"]` | Igual, sin cambios |
-| 5 | `None` | `TypeError: El código debe ser texto (str)` |
-
-### Lo que no hace (todavía)
-
-- No decide qué archivos se envían. Dejar por fuera `.env` y `.db` (escenario 2 de la HU-04 y escenario 2 de la HU-03) será otra función.
-- No encuentra claves que no estén asignadas a un nombre conocido, por ejemplo una clave suelta dentro de una URL o comparada con `==` (`if token == "abc"`). Para eso el diseño usa detect-secrets, que se agregará después.
-- No tapa teléfonos, nombres ni direcciones de clientes. La cliente los nombró en la entrevista, pero los criterios de la HU-04 solo hablan de claves y correos; queda como pregunta para la cliente.
-
-## Cómo ejecutar las pruebas
-
-Se necesita Python 3.12 o superior. Desde la carpeta del proyecto:
+## Instalación
 
 ```bash
+git clone <enlace del repositorio>
+cd revisor-seguridad-ia
 python -m venv .venv
-.venv\Scripts\activate        # en Windows; en Linux o macOS: source .venv/bin/activate
+.venv\Scripts\activate          # en Windows
+source .venv/bin/activate       # en Linux o macOS
 pip install -r requirements.txt
+```
+
+Si además quieres correr el linter y la auditoría de dependencias:
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+El archivo `.env.example` dice qué variable usará el revisor cuando se conecte con la IA (`ANTHROPIC_API_KEY`). Por ahora no hace falta llenarla. Cuando haga falta, se copia como `.env` y la clave se escribe ahí, nunca en el código. El `.env` está en `.gitignore`.
+
+## Ejecución
+
+Para ver qué texto le llegaría a la IA, se le pasa un archivo al revisor:
+
+```bash
+python -m revisor ruta/del/archivo.py
+```
+
+El archivo no se modifica: el resultado solo se muestra en pantalla. Por ejemplo, si `pedidos.py` tiene:
+
+```python
+CLAVE_PASARELA = "pk_prueba_51Hx"
+enviar_factura("cliente.prueba@correo.com")
+```
+
+el comando muestra:
+
+```python
+CLAVE_PASARELA = "<API_KEY>"
+enviar_factura("<CORREO>")
+```
+
+Si el archivo no existe, sale el mensaje «No se encontró el archivo» y el comando termina con código 1. Si no se le da ningún archivo, explica cómo se usa y termina con código 2.
+
+También se puede usar la función desde Python:
+
+```python
+from revisor.filtro_secretos import tapar_secretos
+
+tapar_secretos('TOKEN = "abc"')   # devuelve 'TOKEN = "<API_KEY>"'
+```
+
+## Pruebas
+
+```bash
 pytest -v
 ```
 
-Las pruebas están en `tests/test_filtro_secretos.py` y usan pytest. Todas las claves y los correos de las pruebas son inventados.
+Son 27 pruebas, en la carpeta `tests/`. Todas las claves y correos que aparecen en ellas son inventados.
+
+- `test_filtro_secretos.py`: las 15 pruebas de la semana 5 y las pruebas de abuso de la semana 6 (nombres con números, prefijos, triples comillas, comillas escapadas, un texto muy largo y algo que parece correo sin serlo).
+- `test_configuracion.py`: que `.env.example` exista sin valores y que `.env` siga en `.gitignore`.
+- `test_cli.py`: el comando `python -m revisor`.
+
+Para el linter y las dependencias (después de instalar `requirements-dev.txt`):
+
+```bash
+ruff check .
+pip-audit -r requirements-dev.txt
+```
+
+## Estructura
+
+```
+revisor-seguridad-ia/
+├── revisor/
+│   ├── __init__.py
+│   ├── __main__.py           # permite usar: python -m revisor archivo.py
+│   ├── cli.py                # lee el archivo y muestra el texto tapado
+│   └── filtro_secretos.py    # la función tapar_secretos (HU-04)
+├── tests/
+│   ├── test_cli.py
+│   ├── test_configuracion.py
+│   └── test_filtro_secretos.py
+├── docs/
+│   ├── contrato_hu04.md      # contrato de la función, de la semana 5
+│   └── revision_ia_semana6.md  # respuesta de la IA en la revisión de la semana 6
+├── .env.example              # variables que hay que llenar, sin valores
+├── .gitignore
+├── bitacora_ia.md            # cómo usé la IA y qué decidí en cada paso
+├── revision_seguridad.md     # informe de revisión de código y seguridad
+├── pyproject.toml            # configuración de ruff
+├── pytest.ini
+├── requirements.txt          # lo necesario para correr las pruebas
+├── requirements-dev.txt      # además, ruff y pip-audit
+└── LICENSE
+```
 
 ## Uso de IA
 
-Usé Claude (Anthropic) como asistente, en modo chat y agente. Las decisiones sobre lo que acepté, ajusté o rechacé están en `bitacora_ia.md`.
+Usé Claude (Anthropic) como asistente, en modo chat y como agente de código. Me ayudó a escribir las pruebas, la función, la revisión de seguridad y borradores de este README y de los docstrings. Nada se aceptó sin revisarlo: cada sugerencia, lo que acepté, cambié o rechacé, y cómo lo comprobé, están en [bitacora_ia.md](bitacora_ia.md). Los hallazgos de la revisión con IA y cómo verifiqué cada uno están en [revision_seguridad.md](revision_seguridad.md).
+
+## Autor y licencia
+
+Sarahy Tatiana Chica, estudiante del Seminario de IA de la FET, 2026.
+
+Licencia MIT: el código se puede usar, copiar y modificar siempre que se mantenga el aviso de autoría. El texto completo está en [LICENSE](LICENSE).
