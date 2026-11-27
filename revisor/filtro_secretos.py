@@ -34,7 +34,10 @@ LLAVE_DE_DICCIONARIO = re.compile(
     + VALOR
     + r"(?P=q)"
 )
-CORREO = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+# El correo solo puede empezar donde no hay otra letra, número o punto justo antes.
+# Sin esa condición, un texto largo sin arroba (por ejemplo un archivo minificado)
+# se revisaba desde cada posición y tardaba casi medio minuto.
+CORREO = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # Separa un nombre en palabras por "_", por mayúsculas y por números:
 # CLAVE_PASARELA, apiKey, token2.
 PALABRA_DEL_NOMBRE = re.compile(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])|[0-9]+")

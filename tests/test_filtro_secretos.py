@@ -3,6 +3,8 @@
 Se escribieron antes del código, a partir del contrato del README.
 Todas las claves y los correos de estas pruebas son inventados.
 """
+import time
+
 import pytest
 
 from revisor.filtro_secretos import tapar_secretos
@@ -109,3 +111,10 @@ def test_tapa_toda_la_clave_aunque_tenga_comillas_escapadas():
     codigo = 'CLAVE = "ab\\"cd"\ndatos = {"token": "x\\"y"}'
     esperado = 'CLAVE = "<API_KEY>"\ndatos = {"token": "<API_KEY>"}'
     assert tapar_secretos(codigo) == esperado
+
+
+def test_un_texto_muy_largo_se_procesa_en_menos_de_un_segundo():
+    codigo = "a." * 100_000  # 200.000 caracteres sin arroba, como un archivo minificado
+    inicio = time.perf_counter()
+    assert tapar_secretos(codigo) == codigo
+    assert time.perf_counter() - inicio < 1
