@@ -92,6 +92,7 @@ def test_tapa_el_nombre_en_cada_lugar_permitido(codigo, esperado):
         ('TOKEN: str = "abc"', 'TOKEN: str = "<API_KEY>"'),  # P17 anotación (D-02)
         ('d = {"token": \'abc\'}', 'd = {"token": \'<API_KEY>\'}'),  # P18 mezcla
         ('dict(token="abc")', 'dict(token="<API_KEY>")'),  # P19 dict con argumento
+        ('d = {"token" : "abc"}', 'd = {"token" : "<API_KEY>"}'),  # P33 espacio (M10)
     ],
 )
 def test_tapa_cada_forma_de_escribir_la_clave(codigo, esperado):
