@@ -43,6 +43,27 @@ El archivo `.env.example` dice qué variable usará el revisor cuando se conecte
 
 ## Ejecución
 
+### Demo local (página web)
+
+```bash
+python -m revisor.servidor
+```
+
+Abre sola el navegador en http://127.0.0.1:8000. En Windows también se puede dar doble clic a `DEMO.bat`. No necesita instalar nada aparte de Python.
+
+La página carga el archivo inventado `demo/pagos.py` a la izquierda. Al darle «Tapar secretos», a la derecha aparece lo que le llegaría a la IA, con cada `<API_KEY>` y `<CORREO>` resaltado, y arriba cuántas claves y correos se taparon (en el ejemplo, 4 claves y 2 correos). El código de la izquierda se puede editar o reemplazar para probar otros casos.
+
+La demo no llama a ninguna IA ni guarda nada. El servidor solo escucha en este computador (127.0.0.1), acepta textos de máximo 100 KB y solo entrega la página y su `app.js`.
+
+La API tiene dos rutas:
+
+| Método y ruta | Qué hace | Respuestas |
+|---|---|---|
+| `GET /api/ejemplo` | El texto de `demo/pagos.py` | 200 |
+| `POST /api/tapar` | Recibe `{"texto": "..."}` y devuelve `{"resultado": "...", "claves": 4, "correos": 2}` | 200; 400 sin el campo `texto`, si no es texto o si no es JSON; 413 más de 100 KB |
+
+### Comando en la terminal
+
 Para ver qué texto le llegaría a la IA, se le pasa un archivo al revisor. Para la demostración hay un archivo inventado listo en `demo/pagos.py`:
 
 ```bash
@@ -85,11 +106,12 @@ tapar_secretos('TOKEN = "abc"')   # devuelve 'TOKEN = "<API_KEY>"'
 pytest -v
 ```
 
-Son 95 pruebas, en la carpeta `tests/`. Todas las claves, correos y nombres que aparecen en ellas son inventados.
+Son 110 pruebas, en la carpeta `tests/`. Todas las claves, correos y nombres que aparecen en ellas son inventados.
 
 - `test_filtro_secretos.py`: las 15 pruebas de la semana 5, las pruebas de abuso de la semana 6 (nombres con números, prefijos, triples comillas, comillas escapadas, un texto muy largo y algo que parece correo sin serlo) y las de los defectos de la semana 7 (`contraseña` con ñ y la anotación de tipo).
 - `test_configuracion.py`: que `.env.example` exista sin valores y que `.env` siga en `.gitignore`.
 - `test_cli.py`: el comando `python -m revisor`, incluido un archivo que no está en UTF-8.
+- `test_servidor.py`: las 15 pruebas de la API de la demo local: la página, el ejemplo, tapar y contar, y los errores 400, 404 y 413.
 - `test_reglas_semana7.py`: 64 pruebas armadas con particiones, valores límite y tablas de decisión. Cada fila tiene un comentario con su código en [registro_pruebas.md](registro_pruebas.md).
 - `datos_sinteticos.py` y `conftest.py`: tres archivos inventados de una tienda de Neiva, que las pruebas reciben con la fixture `archivos_de_la_tienda`.
 
@@ -108,14 +130,18 @@ revisor-seguridad-ia/
 │   ├── __init__.py
 │   ├── __main__.py           # permite usar: python -m revisor archivo.py
 │   ├── cli.py                # lee el archivo y muestra el texto tapado
-│   └── filtro_secretos.py    # la función tapar_secretos (HU-04)
+│   ├── filtro_secretos.py    # la función tapar_secretos (HU-04)
+│   ├── servidor.py           # demo local: python -m revisor.servidor
+│   └── web/                  # la página de la demo (index.html y app.js)
 ├── tests/
 │   ├── conftest.py           # fixture con los datos sintéticos
 │   ├── datos_sinteticos.py   # archivos inventados de la tienda
 │   ├── test_cli.py
 │   ├── test_configuracion.py
 │   ├── test_filtro_secretos.py
-│   └── test_reglas_semana7.py
+│   ├── test_reglas_semana7.py
+│   └── test_servidor.py
+├── DEMO.bat                  # en Windows, abre la demo local con doble clic
 ├── demo/
 │   └── pagos.py              # archivo inventado para la demostración
 ├── docs/

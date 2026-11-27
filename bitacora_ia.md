@@ -243,12 +243,21 @@ Asistente usado: Claude (Anthropic), modo chat y agente
 - **Verificación:** Comprobé que cada commit citado existe con `git cat-file -e` y volví a correr las cifras: `pytest` (95 pruebas), la cobertura con pytest-cov (100 % en `filtro_secretos.py` y `cli.py`), `ruff check .`, los 12 errores sembrados y `verificar_citas.py` con el borrador y con la versión corregida. Las capturas de las diapositivas son de salidas reales de esos comandos.
 - **Commit relacionado:** el de este informe
 
+### Entrada 21 (entrega final): demo local en el navegador
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** en la misma conversación, el pedido fue que la demo fuera visual y no solo un comando en la terminal. El asistente escribió primero las pruebas de la API (en rojo) y después `revisor/servidor.py`, con la librería estándar de Python, y la página en `revisor/web/`: el código del cambio a la izquierda y, a la derecha, lo que le llegaría a la IA, con las marcas resaltadas y contadas.
+- **Decisión:** Aceptada con cambios
+- **Por qué:** Ruff marcó una línea de 92 caracteres en el mensaje del error 413; la pasé a una constante antes del commit. En el cuadro de la izquierda las líneas largas se partían y el código parecía otro; lo dejé sin partir (`wrap="off"`), igual que a la derecha. El conteo resta las marcas que ya venían en el texto, para no contar como tapado algo que el desarrollador escribió así. El servidor solo escucha en 127.0.0.1, rechaza textos de más de 100 KB (el filtro ya no tiene el ReDoS de H-05, pero tampoco tiene sentido aceptar archivos gigantes) y solo entrega la página y su `app.js`.
+- **Verificación:** Las 15 pruebas de la API pasaron después de verlas en rojo, y las 95 anteriores siguieron pasando sin tocarlas. Abrí la página en un navegador real: con `demo/pagos.py` marca 4 claves y 2 correos, los mismos que salen con `python -m revisor demo/pagos.py`, y los 6 aparecen resaltados. Escribí `<script>alert(1)</script>` en el cuadro de la izquierda y salió como texto, sin ejecutarse. La consola del navegador no mostró errores.
+- **Commit relacionado:** `1366f98` (pruebas en rojo) y `3d2eb33` (servidor y página)
+
 ## Resumen
 
 | Decisión | Semana 5 | Semana 6 | Semana 7 | Final | Total |
 |---|---|---|---|---|---|
 | Aceptadas | 2 | 4 | 2 | 0 | 8 |
-| Aceptadas con cambios | 3 | 3 | 3 | 1 | 10 |
+| Aceptadas con cambios | 3 | 3 | 3 | 2 | 11 |
 | Rechazadas | 2 | 0 | 0 | 0 | 2 |
 
 ## Errores que atraparon las pruebas
