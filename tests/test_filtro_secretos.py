@@ -91,3 +91,9 @@ def test_si_no_recibe_texto_lanza_type_error(valor):
 def test_tapa_una_clave_cuyo_nombre_tiene_numeros():
     codigo = 'token2 = "abc123"\nclave1 = "xyz"'
     assert tapar_secretos(codigo) == 'token2 = "<API_KEY>"\nclave1 = "<API_KEY>"'
+
+
+def test_tapa_una_clave_con_prefijo_de_cadena():
+    codigo = 'CLAVE = f"pk_{x}"\nTOKEN = b"abc"\npassword = r"a1b2"'
+    esperado = 'CLAVE = f"<API_KEY>"\nTOKEN = b"<API_KEY>"\npassword = r"<API_KEY>"'
+    assert tapar_secretos(codigo) == esperado

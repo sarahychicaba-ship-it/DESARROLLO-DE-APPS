@@ -11,11 +11,13 @@ PALABRAS_DE_SECRETO = {
     "clave", "key", "apikey", "secret", "token", "password", "contrasena",
 }
 
-# Asignación o argumento: CLAVE = "x", password="x", self.token = "x".
+# Asignación o argumento: CLAVE = "x", password="x", self.token = "x", TOKEN = b"x".
+# La cadena puede tener prefijo (f, b, r, u o dos de ellos, como rb).
 # El nombre debe empezar la línea o ir después de un espacio, "(", "," o ".",
 # para no confundirlo con una palabra dentro de un texto, como en print("clave: " + x).
 ASIGNACION = re.compile(
-    r"(?m)(?P<antes>(?:^|(?<=[\s(,.]))(?P<nombre>[A-Za-z_]\w*)\s*=\s*(?P<q>[\"']))[^\"'\n]+(?P=q)"
+    r"(?m)(?P<antes>(?:^|(?<=[\s(,.]))(?P<nombre>[A-Za-z_]\w*)\s*=\s*"
+    r"[rRbBuUfF]{0,2}(?P<q>[\"']))[^\"'\n]+(?P=q)"
 )
 # Llave de diccionario entre comillas: "api_key": "x".
 LLAVE_DE_DICCIONARIO = re.compile(
