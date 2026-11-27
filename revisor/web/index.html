@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Filtro de secretos · Revisor de seguridad con IA</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #F3F4F5; color: #1F2226; margin: 0; }
+    header { background: #1F2226; color: #FFFFFF; padding: 18px 32px; }
+    header h1 { margin: 0; font-size: 24px; }
+    header p { margin: 4px 0 0; color: #C5CBD1; font-size: 14px; }
+    main { max-width: 1200px; margin: 20px auto; padding: 0 16px; }
+    .barra { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+    button { border: 0; border-radius: 6px; padding: 10px 16px; font-size: 15px; font-weight: bold; cursor: pointer; }
+    #tapar { background: #3D5A75; color: #FFFFFF; }
+    #ejemplo, #limpiar { background: #FFFFFF; color: #3D5A75; border: 1px solid #3D5A75; }
+    .cifra { background: #FFFFFF; border: 1px solid #D5D9DD; border-radius: 6px; padding: 8px 12px; font-size: 14px; }
+    .cifra b { font-size: 18px; color: #3D5A75; }
+    .paneles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    section { background: #FFFFFF; border: 1px solid #D5D9DD; border-radius: 8px; padding: 14px; }
+    h2 { margin: 0 0 8px; font-size: 16px; }
+    h2 small { font-weight: normal; color: #4B5157; }
+    textarea, pre { width: 100%; box-sizing: border-box; height: 460px; margin: 0; font-family: "Consolas", "DejaVu Sans Mono", monospace; font-size: 13px; line-height: 1.45; border: 1px solid #D5D9DD; border-radius: 6px; padding: 10px; background: #FAFAFB; color: #1F2226; }
+    pre { overflow: auto; white-space: pre; }
+    mark { background: #DCE5EE; color: #2E4459; font-weight: bold; border-radius: 3px; padding: 0 2px; }
+    #mensaje { min-height: 22px; font-weight: bold; margin: 0 0 10px; }
+    .error { color: #8E3B34; }
+    .ok { color: #3F6B4D; }
+    .nota { font-size: 12px; color: #4B5157; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Filtro de secretos · Revisor de seguridad con IA</h1>
+    <p>HU-04: antes de enviar el código a la IA, se tapan las claves (&lt;API_KEY&gt;) y los correos (&lt;CORREO&gt;). Datos inventados.</p>
+  </header>
+  <main>
+    <div class="barra">
+      <button id="tapar" type="button">Tapar secretos</button>
+      <button id="ejemplo" type="button">Cargar ejemplo (demo/pagos.py)</button>
+      <button id="limpiar" type="button">Limpiar</button>
+      <span class="cifra">Claves tapadas: <b id="claves">–</b></span>
+      <span class="cifra">Correos tapados: <b id="correos">–</b></span>
+    </div>
+    <p id="mensaje"></p>
+    <div class="paneles">
+      <section>
+        <h2>Código del cambio <small>(lo que escribió el desarrollador)</small></h2>
+        <textarea id="entrada" spellcheck="false" wrap="off" placeholder="Pega aquí el código de un archivo"></textarea>
+      </section>
+      <section>
+        <h2>Lo que le llegaría a la IA <small>(nada sale sin pasar por aquí)</small></h2>
+        <pre id="salida"></pre>
+      </section>
+    </div>
+    <p class="nota">La demo no llama a ninguna IA ni guarda nada: solo muestra cómo quedaría el texto. Puedes editar el código de la izquierda y volver a tapar, por ejemplo con <code>TOKEN = "abc"</code> o un correo.</p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
