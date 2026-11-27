@@ -25,7 +25,7 @@ El contrato completo de la función, con sus casos límite y lo que todavía no 
 ## Instalación
 
 ```bash
-git clone <enlace del repositorio>
+git clone -b revisor-seguridad-ia https://github.com/sarahychicaba-ship-it/DESARROLLO-DE-APPS.git revisor-seguridad-ia
 cd revisor-seguridad-ia
 python -m venv .venv
 .venv\Scripts\activate          # en Windows
