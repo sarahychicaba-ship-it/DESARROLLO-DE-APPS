@@ -1,0 +1,65 @@
+"""Pruebas de la HU-04: tapar claves y correos antes de enviar el código a la IA.
+
+Se escribieron antes del código, a partir del contrato del README.
+Todas las claves y los correos de estas pruebas son inventados.
+"""
+import pytest
+
+from revisor.filtro_secretos import tapar_secretos
+
+
+# Casos normales
+
+def test_tapa_un_correo_de_cliente():
+    codigo = 'enviar_factura("cliente.prueba@correo.com")'
+    assert tapar_secretos(codigo) == 'enviar_factura("<CORREO>")'
+
+
+def test_tapa_el_valor_de_una_clave_asignada_en_el_codigo():
+    codigo = 'CLAVE_PASARELA = "pk_prueba_51Hx"'
+    assert tapar_secretos(codigo) == 'CLAVE_PASARELA = "<API_KEY>"'
+
+
+def test_tapa_clave_y_correo_del_escenario_de_la_hu04():
+    codigo = (
+        'CLAVE_PASARELA = "pk_prueba_51Hx"\n'
+        'ADMIN = "cliente.prueba@correo.com"\n'
+    )
+    assert tapar_secretos(codigo) == (
+        'CLAVE_PASARELA = "<API_KEY>"\n'
+        'ADMIN = "<CORREO>"\n'
+    )
+
+
+# Casos límite
+
+def test_codigo_vacio_devuelve_texto_vacio():
+    assert tapar_secretos("") == ""
+
+
+def test_codigo_sin_secretos_queda_igual():
+    codigo = "def total(precio, cantidad):\n    return precio * cantidad\n"
+    assert tapar_secretos(codigo) == codigo
+
+
+def test_no_tapa_una_clave_que_se_lee_del_entorno():
+    codigo = 'CLAVE_PASARELA = os.environ["CLAVE_PASARELA"]'
+    assert tapar_secretos(codigo) == codigo
+
+
+def test_tapa_clave_en_un_diccionario_con_comillas_simples_y_mayusculas():
+    codigo = "config = {'Api_Key': 'abc123', 'modo': 'prueba'}"
+    assert tapar_secretos(codigo) == "config = {'Api_Key': '<API_KEY>', 'modo': 'prueba'}"
+
+
+def test_tapa_varios_correos_en_la_misma_linea():
+    codigo = 'destinos = ["ana@correo.com", "luis.r@tienda.com.co"]'
+    assert tapar_secretos(codigo) == 'destinos = ["<CORREO>", "<CORREO>"]'
+
+
+# Caso de error
+
+@pytest.mark.parametrize("valor", [None, 123, b"CLAVE = 'x'"])
+def test_si_no_recibe_texto_lanza_type_error(valor):
+    with pytest.raises(TypeError, match="El código debe ser texto"):
+        tapar_secretos(valor)

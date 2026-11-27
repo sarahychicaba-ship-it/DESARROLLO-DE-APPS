@@ -1,0 +1,7 @@
+# Secretos y datos: nunca van al repositorio
+.env
+*.db
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
