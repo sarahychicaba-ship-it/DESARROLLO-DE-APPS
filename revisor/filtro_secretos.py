@@ -53,8 +53,9 @@ def es_nombre_de_secreto(nombre: str) -> bool:
         nombre: Nombre como aparece en el código, por ejemplo "CLAVE_PASARELA".
 
     Returns:
-        True si alguna de sus palabras está en PALABRAS_DE_SECRETO.
-        "monkey" da False aunque contenga "key", porque es una sola palabra.
+        True si alguna de sus palabras está en PALABRAS_DE_SECRETO. El nombre
+        se separa por "_", por mayúsculas y por números, así que "token2" da
+        True. "monkey" da False aunque contenga "key", porque es una sola palabra.
     """
     palabras = PALABRA_DEL_NOMBRE.findall(nombre)
     return any(palabra.lower() in PALABRAS_DE_SECRETO for palabra in palabras)
@@ -79,7 +80,9 @@ def tapar_secretos(codigo: str) -> str:
     Returns:
         Un texto nuevo, igual al original salvo por los valores de clave,
         que quedan como "<API_KEY>" (con sus comillas), y los correos, que
-        quedan como "<CORREO>".
+        quedan como "<CORREO>". El valor se tapa completo aunque tenga prefijo
+        (f"...", b"...", r"..."), triples comillas o comillas escapadas. Una
+        clave partida en varias cadenas, como ("abc" "def"), no se tapa.
 
     Raises:
         TypeError: Si codigo no es str.
