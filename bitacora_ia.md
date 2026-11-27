@@ -2,7 +2,7 @@
 
 Proyecto: Revisor de seguridad con IA para los cambios de código de una tienda en línea
 Estudiante: Sarahy Tatiana Chica
-Funcionalidad: HU-04 Tapar las claves y los correos antes de enviar el código a la IA
+Funcionalidad: HU-04 Tapar las claves y los correos antes de enviar el código a la IA (semana 5) y su revisión de código y seguridad (semana 6)
 Asistente usado: Claude (Anthropic), modo chat y agente
 
 ## Entradas
@@ -78,13 +78,94 @@ Asistente usado: Claude (Anthropic), modo chat y agente
 - **Verificación:** Pasaron las 15 pruebas y el ejemplo del docstring con `python -m doctest revisor/filtro_secretos.py`. `git diff --stat -- tests/` salió vacío, así que no cambié ninguna prueba.
 - **Commit relacionado:** `60b57e8` Refactor de la HU-04
 
+### Entrada 8 (semana 6): el agente configura ruff en su propia rama
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:**
+
+  > **Rol:** eres un agente de código que trabaja en un proyecto de Python 3.12.
+  >
+  > **Tarea:** crea la rama `agente/configurar-ruff` desde `main` y, solo en esa rama: 1) agrega `pyproject.toml` con ruff y las reglas E, F, B y S; 2) crea `requirements-dev.txt` con `-r requirements.txt`, ruff y pip-audit, con versión fijada; 3) agrega `.ruff_cache/` a `.gitignore`.
+  >
+  > **Restricciones:** no toques nada dentro de `revisor/` ni de `tests/`. Si una regla no tiene sentido en las pruebas, dime cuál y por qué en vez de apagarla para todo el proyecto. Al terminar, haz un solo commit y muéstrame la salida de `ruff check .` y de `pytest`.
+
+  El agente hizo el commit en su rama. Desactivó S101 (`assert`) solo para `tests/` y explicó que pytest comprueba con `assert`. `ruff check .` salió sin avisos.
+- **Decisión:** Aceptada con cambios
+- **Por qué:** Al revisar el diff vi que había puesto `line-length = 100`. Con el valor normal de 88 aparecían avisos E501 en `filtro_secretos.py` y en una prueba. O sea, «sin avisos» era porque subió el límite, no porque el código estuviera bien. Lo de S101 sí lo acepté, porque solo aplica a las pruebas.
+- **Verificación:** `git diff main agente/configurar-ruff --stat` mostró solo 3 archivos, ninguno de `revisor/` ni de `tests/`. Integré la rama con `--no-ff` para que se vea en el historial. Después volví el límite a 88 y partí las líneas largas. La línea de la prueba la partí en un commit aparte que solo cambia el formato, y el valor esperado quedó igual.
+- **Commit relacionado:** `82e1091` (rama del agente), `fbc7b74` (integración), `96631ad` y `b1edda6` (largo de línea a 88)
+
+### Entrada 9 (semana 6): segunda revisión con IA
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:**
+
+  > **Rol:** eres un revisor de código con experiencia en seguridad de aplicaciones en Python.
+  >
+  > **Contexto:** este es `revisor/filtro_secretos.py` de mi proyecto final (commit `064444c`). La función `tapar_secretos` recibe el texto de un archivo de un pull request y debe tapar las claves con `<API_KEY>` y los correos con `<CORREO>` antes de enviar el código a la API de Claude. Si una clave se escapa, sale de la tienda. Te pego también el contrato de la función y las pruebas.
+  >
+  > **Tarea:** revisa el código con estos criterios: secretos (claves que el filtro deja pasar), corrección (código que el filtro daña), disponibilidad (entradas que lo hagan muy lento), validación de entradas, legibilidad y que los docstrings coincidan con el código.
+  >
+  > **Formato:** una tabla con la línea, el problema, el criterio, la severidad (alta, media o baja) y la corrección sugerida. Separa en dos tablas los problemas que estás seguro de que existen y las sospechas que tendría que comprobar yo. No reescribas el archivo.
+
+  El asistente devolvió 3 problemas seguros y 5 sospechas. Su respuesta está copiada tal cual en `docs/revision_ia_semana6.md`.
+- **Decisión:** Aceptada con cambios
+- **Por qué:** Comprobé cada punto ejecutando el código y 7 de los 8 fueron reales. El 8 (procesar todo el archivo en memoria) fue un falso positivo, porque un archivo de 6,6 MB se procesó en menos de un segundo. La severidad del ReDoS la subí de sospecha a problema real, porque con 100.000 caracteres tardó casi 29 segundos. La IA no vio que faltaba el `.env.example` (entrada 12).
+- **Verificación:** El detalle de cómo verifiqué cada punto está en la sección 3 de `revision_seguridad.md`.
+- **Commit relacionado:** `04ed822` (respuesta de la IA) y los commits de las entradas 10 a 12
+
+### Entrada 10 (semana 6): corrección de las claves que se escapaban (H-01 a H-04)
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** «Para cada hallazgo, uno por uno: escribe primero una prueba de abuso que demuestre el problema, muéstrame que falla y después corrige `filtro_secretos.py` sin modificar las pruebas que ya existen. Un commit por hallazgo, con un mensaje que diga qué se corrigió». Las correcciones fueron: separar también los números del nombre (H-01), aceptar prefijo antes de la comilla (H-02), un patrón aparte para triples comillas (H-03) y un valor que acepta comillas escapadas (H-04).
+- **Decisión:** Aceptada
+- **Por qué:** Cada corrección arregla solo su caso, y las 15 pruebas de la semana 5 siguieron pasando sin tocarlas.
+- **Verificación:** Vi cada prueba nueva en rojo antes de la corrección. Por ejemplo, la de H-04 mostraba `CLAVE = "<API_KEY>"cd"`, con parte de la clave a la vista. Después de cada corrección corrí `pytest` y `ruff check .`. Con `git diff 064444c -- tests/` confirmé que en las pruebas solo hay líneas agregadas. La única línea cambiada es la que partí por el E501 (entrada 8), y tiene el mismo valor esperado.
+- **Commit relacionado:** `a230dbf`, `344ea3b`, `5511537` y `f8eef2f`
+
+### Entrada 11 (semana 6): corrección del ReDoS y de `a@b.T` (H-05 y H-06)
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** «El patrón `CORREO` tarda casi 29 segundos con 100.000 caracteres sin arroba. Explícame por qué pasa y corrígelo sin dejar de tapar los correos de las pruebas. Después, en otro commit, haz que `a@b.T` no cuente como correo». El asistente explicó que el patrón se intentaba desde cada letra del texto y que cada intento recorría el resto, así que el tiempo crecía al cuadrado. Propuso que el correo solo pueda empezar donde antes no hay letra, número ni punto. Para H-06 propuso exigir que el dominio termine en dos letras o más.
+- **Decisión:** Aceptada
+- **Por qué:** Con ese cambio el patrón solo se intenta una vez por palabra, no una vez por letra. Y ningún correo real termina en una sola letra.
+- **Verificación:** La prueba nueva de H-05 exige menos de 1 segundo para 200.000 caracteres. Antes de corregir, esa prueba tardó casi dos minutos en fallar. Después pasó en milésimas. Medí también otros textos tramposos (`a@b.` repetido y una arroba seguida de números) y todos tardaron menos de 0,02 s. Para H-06 escribí dos pruebas: una con lo que no es correo y otra con correos reales como `luis@correo.empresa.com.co`. La prueba del punto final después de un correo, de la semana 5, siguió pasando.
+- **Commit relacionado:** `cf856aa` y `7768da1`
+
+### Entrada 12 (semana 6): el `.env.example` que la IA no vio
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** «Agrega un `.env.example` con la variable que usará el revisor para la API de Claude, sin ningún valor, y una prueba que falle si alguien le pone un valor o si `.env` sale del `.gitignore`».
+- **Decisión:** Aceptada
+- **Por qué:** Lo encontré yo al seguir la lista de revisión: el punto de secretos pide que exista `.env.example`. La IA no lo vio porque solo le pasé `filtro_secretos.py`. Sin ese archivo, quien clone el proyecto no sabe qué variable necesita y puede terminar pegando la clave en el código.
+- **Verificación:** La prueba falló antes de crear el archivo y pasó después. Revisé a mano que `ANTHROPIC_API_KEY=` quedara vacía.
+- **Commit relacionado:** `9818d56`
+
+### Entrada 13 (semana 6): refactor
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** «Las dos expresiones de asignación (`ASIGNACION` y `TRIPLES_COMILLAS`) repiten el mismo inicio. Saca esa parte a una constante con nombre y comentario, sin cambiar lo que hace».
+- **Decisión:** Aceptada
+- **Por qué:** Si mañana hay que cambiar qué cuenta como nombre o como prefijo, se cambia en un solo lugar y no hay que acordarse de las dos copias.
+- **Verificación:** Pasaron las 24 pruebas que había en ese momento, y `git show 8cadfe4 --stat` muestra que solo cambió `filtro_secretos.py`.
+- **Commit relacionado:** `8cadfe4`
+
+### Entrada 14 (semana 6): README, comando y docstrings
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** «Escribe el borrador del README con las ocho secciones de la semana: qué es, requisitos, instalación, ejecución, pruebas, estructura, uso de IA, y autor y licencia. Usa un lenguaje sencillo, para alguien que no conoce el proyecto. Después compara los docstrings de `filtro_secretos.py` con lo que hace el código ahora y dime cuáles quedaron desactualizados».
+- **Decisión:** Aceptada con cambios
+- **Por qué:** La sección «Ejecución» no tenía nada real que mostrar, porque el filtro solo se podía usar desde las pruebas. Por eso agregué el comando `python -m revisor archivo.py`, con sus 3 pruebas escritas primero. El contrato largo de la semana 5 lo pasé a `docs/contrato_hu04.md` y le agregué las reglas nuevas, para que el README no quedara tan largo. De los docstrings, dos estaban desactualizados: el de `es_nombre_de_secreto` no decía que ahora separa por números, y el de `tapar_secretos` no decía qué formas de cadena tapa y cuál no (H-07).
+- **Verificación:** Cloné el repositorio en una carpeta limpia y corrí todos los comandos del README: crear el entorno, `pip install`, `pytest` (27 pruebas), `python -m revisor` con un archivo de ejemplo y con uno que no existe, `ruff check .` y `pip-audit`. Todos funcionaron. También corrí `python -m doctest revisor/filtro_secretos.py` para revisar el ejemplo del docstring.
+- **Commit relacionado:** `e3f6278`, `db1bb64` y `73977b2`
+
 ## Resumen
 
-| Decisión | Cantidad |
-|---|---|
-| Aceptadas | 2 |
-| Aceptadas con cambios | 3 |
-| Rechazadas | 2 |
+| Decisión | Semana 5 | Semana 6 | Total |
+|---|---|---|---|
+| Aceptadas | 2 | 4 | 6 |
+| Aceptadas con cambios | 3 | 3 | 6 |
+| Rechazadas | 2 | 0 | 2 |
 
 ## Errores que atraparon las pruebas
 
@@ -92,6 +173,10 @@ Asistente usado: Claude (Anthropic), modo chat y agente
 
 **Tres errores que encontré probando a mano.** El nombre «monkey» se tapaba como si fuera una clave, el punto final después de un correo se perdía y `print("clave: " + x)` quedaba dañado. Ninguna prueba los cubría, así que a cada uno le escribí primero su prueba, la vi fallar en su propio commit (`d062b0c` y `fb01acc`) y después corregí el código (entradas 3 y 4). No modifiqué ni borré ninguna prueba que ya existiera.
 
+**En la semana 6, la prueba de abuso de cada hallazgo.** Ninguna de las 15 pruebas de la semana 5 detectaba los problemas que encontró la revisión, porque todas usaban claves «bien escritas». Las pruebas de abuso nuevas sí los mostraron, y la de H-04 enseñó que la clave quedaba a medias (`"<API_KEY>"cd"`), algo que con solo leer la expresión regular no se ve. La prueba del ReDoS también sirve para el futuro: si alguien vuelve a cambiar el patrón del correo y lo hace lento, falla.
+
 ## Reflexión final
 
 El asistente me ayudó más al escribir las expresiones regulares y al proponer casos de prueba que yo no había pensado, como pasar `bytes` en vez de texto. La prueba del diccionario atrapó su primer error sin que yo tuviera que leer la expresión regular línea por línea. Pero las pruebas solo revisan lo que uno se imagina: tres errores aparecieron cuando probé a mano casos raros, y uno de ellos, el del `print`, dañaba el código que se envía a la IA. En la próxima funcionalidad dedicaría un rato, antes de pedir el código, a escribir casos «tramposos» como esos, y le pediría al asistente que me proponga más casos límite antes de implementar.
+
+En la semana 6 aprendí que una prueba en verde no significa que el código sea seguro: las 15 pruebas pasaban y el filtro dejaba escapar claves en cuatro formas distintas. La segunda revisión con IA encontró esos casos rápido, pero tuve que comprobar cada uno, porque uno era falso positivo y a otro le puso una severidad más baja de la real. También vi que un agente puede hacer que los avisos desaparezcan sin arreglar nada, como cuando subió el largo de línea a 100, y que eso solo se nota leyendo su diff. Y lo que la IA no ve es lo que no le muestro: el `.env.example` faltante lo encontré yo con la lista de revisión, no la IA.
