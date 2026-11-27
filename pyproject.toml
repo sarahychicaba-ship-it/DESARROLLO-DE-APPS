@@ -1,0 +1,18 @@
+[project]
+name = "revisor-seguridad-ia"
+version = "0.2.0"
+description = "Revisor de seguridad con IA: filtro que tapa claves y correos (HU-04)"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# E: estilo, F: errores, B: errores probables, S: seguridad (bandit)
+select = ["E", "F", "B", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+# pytest comprueba con assert; S101 solo tiene sentido en el código que corre en producción,
+# donde python -O quitaría los assert.
+"tests/*" = ["S101"]
