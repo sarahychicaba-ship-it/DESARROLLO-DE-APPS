@@ -67,6 +67,16 @@ def test_conserva_el_punto_final_despues_de_un_correo():
     assert tapar_secretos(codigo) == "# Escribir a <CORREO>."
 
 
+def test_no_toca_un_texto_que_solo_menciona_la_palabra_clave():
+    codigo = 'print("clave: " + x, "fin")'
+    assert tapar_secretos(codigo) == codigo
+
+
+def test_tapa_una_clave_pasada_como_argumento():
+    codigo = 'conectar(usuario="tienda", password="Hx-2026")'
+    assert tapar_secretos(codigo) == 'conectar(usuario="tienda", password="<API_KEY>")'
+
+
 # Caso de error
 
 @pytest.mark.parametrize("valor", [None, 123, b"CLAVE = 'x'"])

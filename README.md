@@ -50,6 +50,7 @@ Todo lo demás queda exactamente igual, incluidos los saltos de línea.
 - Un valor vacío (`CLAVE = ""`) no se tapa, porque no hay nada que proteger.
 - El nombre se separa en palabras por `_` y por mayúsculas (`CLAVE_PASARELA`, `apiKey`). Solo se tapa si una de esas palabras es `clave`, `key`, `apikey`, `secret`, `token`, `password` o `contrasena`. Por eso `monkey = "banano"` no se tapa, aunque contenga «key».
 - Un correo al final de una frase conserva el punto: `soporte@tienda.com.` queda como `<CORREO>.`.
+- Solo se tapan dos formas: una asignación o un argumento (`CLAVE = "..."`, `password="..."`), donde el nombre empieza la línea o va después de un espacio, `(`, `,` o `.`, y una llave de diccionario entre comillas (`"api_key": "..."`). Un texto que solo menciona la palabra, como `print("clave: " + x)`, queda igual.
 - Error: si lo que recibe no es texto (`None`, un número o `bytes`), lanza `TypeError` con el mensaje `El código debe ser texto (str)`.
 
 **Ejemplos (entrada → salida)**
