@@ -84,3 +84,10 @@ def test_tapa_una_clave_pasada_como_argumento():
 def test_si_no_recibe_texto_lanza_type_error(valor):
     with pytest.raises(TypeError, match="El código debe ser texto"):
         tapar_secretos(valor)
+
+
+# Pruebas de abuso de la revisión de la semana 6
+
+def test_tapa_una_clave_cuyo_nombre_tiene_numeros():
+    codigo = 'token2 = "abc123"\nclave1 = "xyz"'
+    assert tapar_secretos(codigo) == 'token2 = "<API_KEY>"\nclave1 = "<API_KEY>"'
