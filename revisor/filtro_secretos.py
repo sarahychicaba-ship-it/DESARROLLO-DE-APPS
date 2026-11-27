@@ -15,18 +15,20 @@ PALABRAS_DE_SECRETO = {
 # abrió, y las secuencias escapadas como \" cuentan como parte del valor.
 VALOR = r"(?:\\.|(?!(?P=q))[^\\\n])+"
 
-# Asignación o argumento: CLAVE = "x", password="x", self.token = "x", TOKEN = b"x".
-# La cadena puede tener prefijo (f, b, r, u o dos de ellos, como rb).
-# El nombre debe empezar la línea o ir después de un espacio, "(", "," o ".",
-# para no confundirlo con una palabra dentro de un texto, como en print("clave: " + x).
-ASIGNACION = re.compile(
+# Inicio de una asignación o argumento: CLAVE = "x", password="x",
+# self.token = "x", TOKEN = b"x". La cadena puede tener prefijo (f, b, r, u o dos
+# de ellos, como rb). El nombre debe empezar la línea o ir después de un espacio,
+# "(", "," o ".", para no confundirlo con una palabra dentro de un texto, como en
+# print("clave: " + x).
+INICIO_DE_ASIGNACION = (
     r"(?m)(?P<antes>(?:^|(?<=[\s(,.]))(?P<nombre>[A-Za-z_]\w*)\s*=\s*"
-    r"[rRbBuUfF]{0,2}(?P<q>[\"']))" + VALOR + r"(?P=q)"
+    r"[rRbBuUfF]{0,2}"
 )
+# Asignación con comillas sencillas o dobles, en una sola línea.
+ASIGNACION = re.compile(INICIO_DE_ASIGNACION + r"(?P<q>[\"']))" + VALOR + r"(?P=q)")
 # Asignación con triples comillas, que puede ocupar varias líneas: CLAVE = """x""".
 TRIPLES_COMILLAS = re.compile(
-    r"(?m)(?P<antes>(?:^|(?<=[\s(,.]))(?P<nombre>[A-Za-z_]\w*)\s*=\s*"
-    r"[rRbBuUfF]{0,2}(?P<q>\"\"\"|'''))(?s:.+?)(?P=q)"
+    INICIO_DE_ASIGNACION + r"(?P<q>\"\"\"|'''))(?s:.+?)(?P=q)"
 )
 # Llave de diccionario entre comillas: "api_key": "x".
 LLAVE_DE_DICCIONARIO = re.compile(
