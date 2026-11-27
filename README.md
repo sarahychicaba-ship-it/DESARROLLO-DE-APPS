@@ -36,7 +36,7 @@ El texto de un archivo de código (`str`), tal como viene en el pull request.
 Un texto **nuevo** (`str`), igual al que recibió, con dos cambios:
 
 1. Cada correo electrónico queda como `<CORREO>`.
-2. Cada valor entre comillas que se le asigna a algo cuyo nombre contiene `clave`, `key`, `secret`, `token`, `password` o `contrasena` (sin importar mayúsculas) queda como `<API_KEY>`, conservando las comillas. Sirve con `=` y con `:` (diccionarios).
+2. Cada valor entre comillas que se le asigna a un nombre de clave (ver la regla en «Supuestos y casos límite») queda como `<API_KEY>`, conservando las comillas. Sirve con `=` y con `:` (diccionarios), y sin importar mayúsculas.
 
 Todo lo demás queda exactamente igual, incluidos los saltos de línea.
 
@@ -48,6 +48,8 @@ Todo lo demás queda exactamente igual, incluidos los saltos de línea.
 - Comillas simples o dobles, y nombres en mayúsculas o minúsculas: se tapan igual.
 - Varios correos o claves en la misma línea: se tapan todos.
 - Un valor vacío (`CLAVE = ""`) no se tapa, porque no hay nada que proteger.
+- El nombre se separa en palabras por `_` y por mayúsculas (`CLAVE_PASARELA`, `apiKey`). Solo se tapa si una de esas palabras es `clave`, `key`, `apikey`, `secret`, `token`, `password` o `contrasena`. Por eso `monkey = "banano"` no se tapa, aunque contenga «key».
+- Un correo al final de una frase conserva el punto: `soporte@tienda.com.` queda como `<CORREO>.`.
 - Error: si lo que recibe no es texto (`None`, un número o `bytes`), lanza `TypeError` con el mensaje `El código debe ser texto (str)`.
 
 **Ejemplos (entrada → salida)**

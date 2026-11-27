@@ -57,6 +57,16 @@ def test_tapa_varios_correos_en_la_misma_linea():
     assert tapar_secretos(codigo) == 'destinos = ["<CORREO>", "<CORREO>"]'
 
 
+def test_no_tapa_un_nombre_que_solo_contiene_key_dentro_de_otra_palabra():
+    codigo = 'monkey = "banano"'
+    assert tapar_secretos(codigo) == codigo
+
+
+def test_conserva_el_punto_final_despues_de_un_correo():
+    codigo = "# Escribir a soporte@tienda.com."
+    assert tapar_secretos(codigo) == "# Escribir a <CORREO>."
+
+
 # Caso de error
 
 @pytest.mark.parametrize("valor", [None, 123, b"CLAVE = 'x'"])
