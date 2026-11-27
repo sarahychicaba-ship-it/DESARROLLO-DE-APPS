@@ -19,6 +19,11 @@ ASIGNACION = re.compile(
     r"(?m)(?P<antes>(?:^|(?<=[\s(,.]))(?P<nombre>[A-Za-z_]\w*)\s*=\s*"
     r"[rRbBuUfF]{0,2}(?P<q>[\"']))[^\"'\n]+(?P=q)"
 )
+# Asignación con triples comillas, que puede ocupar varias líneas: CLAVE = """x""".
+TRIPLES_COMILLAS = re.compile(
+    r"(?m)(?P<antes>(?:^|(?<=[\s(,.]))(?P<nombre>[A-Za-z_]\w*)\s*=\s*"
+    r"[rRbBuUfF]{0,2}(?P<q>\"\"\"|'''))(?s:.+?)(?P=q)"
+)
 # Llave de diccionario entre comillas: "api_key": "x".
 LLAVE_DE_DICCIONARIO = re.compile(
     r"(?P<antes>(?P<q0>[\"'])(?P<nombre>[A-Za-z_]\w*)(?P=q0)\s*:\s*(?P<q>[\"']))[^\"'\n]+(?P=q)"
@@ -73,6 +78,7 @@ def tapar_secretos(codigo: str) -> str:
     """
     if not isinstance(codigo, str):
         raise TypeError(ERROR_NO_ES_TEXTO)
+    codigo = TRIPLES_COMILLAS.sub(_tapar_valor_si_es_secreto, codigo)
     codigo = ASIGNACION.sub(_tapar_valor_si_es_secreto, codigo)
     codigo = LLAVE_DE_DICCIONARIO.sub(_tapar_valor_si_es_secreto, codigo)
     return CORREO.sub(MARCA_CORREO, codigo)
