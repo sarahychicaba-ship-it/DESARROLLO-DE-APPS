@@ -49,7 +49,8 @@ def test_no_tapa_una_clave_que_se_lee_del_entorno():
 
 def test_tapa_clave_en_un_diccionario_con_comillas_simples_y_mayusculas():
     codigo = "config = {'Api_Key': 'abc123', 'modo': 'prueba'}"
-    assert tapar_secretos(codigo) == "config = {'Api_Key': '<API_KEY>', 'modo': 'prueba'}"
+    esperado = "config = {'Api_Key': '<API_KEY>', 'modo': 'prueba'}"
+    assert tapar_secretos(codigo) == esperado
 
 
 def test_tapa_varios_correos_en_la_misma_linea():
