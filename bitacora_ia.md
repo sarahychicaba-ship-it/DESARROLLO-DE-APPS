@@ -2,7 +2,7 @@
 
 Proyecto: Revisor de seguridad con IA para los cambios de código de una tienda en línea
 Estudiante: Sarahy Tatiana Chica
-Funcionalidad: HU-04 Tapar las claves y los correos antes de enviar el código a la IA (semana 5) y su revisión de código y seguridad (semana 6)
+Funcionalidad: HU-04 Tapar las claves y los correos antes de enviar el código a la IA (semana 5), su revisión de código y seguridad (semana 6) y sus pruebas por reglas (semana 7)
 Asistente usado: Claude (Anthropic), modo chat y agente
 
 ## Entradas
@@ -159,13 +159,78 @@ Asistente usado: Claude (Anthropic), modo chat y agente
 - **Verificación:** Cloné el repositorio en una carpeta limpia y corrí todos los comandos del README: crear el entorno, `pip install`, `pytest` (27 pruebas), `python -m revisor` con un archivo de ejemplo y con uno que no existe, `ruff check .` y `pip-audit`. Todos funcionaron. También corrí `python -m doctest revisor/filtro_secretos.py` para revisar el ejemplo del docstring.
 - **Commit relacionado:** `e3f6278`, `db1bb64` y `73977b2`
 
+### Entrada 15 (semana 7): casos de prueba a partir de las reglas
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:**
+
+  > **Rol:** eres un tester de software que diseña pruebas a partir de reglas, sin mirar el código.
+  >
+  > **Contexto:** te doy el contrato de la HU-04 de mi revisor de seguridad (`docs/contrato_hu04.md`): qué nombres cuentan como clave, qué formas de asignación se tapan, qué cuenta como correo y cómo responde el comando `python -m revisor`.
+  >
+  > **Tarea:** propón casos de prueba con particiones de equivalencia (válidas e inválidas), valores límite (el último valor que sirve y el primero que no) y una tabla de decisión para las reglas que combinan condiciones.
+  >
+  > **Formato:** una tabla por regla con técnica, caso, entrada y resultado esperado, y para cada esperado la parte del contrato de donde sale. Al final, una lista de lo que el contrato no deja claro.
+
+  El asistente propuso las particiones y los límites de las cuatro reglas, dos tablas de decisión y una lista de dudas.
+- **Decisión:** Aceptada con cambios
+- **Por qué:** Quité el caso «`api_keys` no es clave»: la regla no dice qué pasa con los plurales, y esa prueba dejaba fija una falla. Lo pasé a las ambigüedades, junto con las palabras en español como «secreto». Al escribir a mano el esperado de cada caso aparecieron tres que no coincidían con el código: `contraseña` con ñ, la anotación de tipo y el archivo que no está en UTF-8 (entrada 17).
+- **Verificación:** Saqué cada resultado esperado del contrato sin correr el código. Después corrí cada caso, y solo esos tres no coincidieron. Las tablas y las ambigüedades están en la sección 1 de `registro_pruebas.md`.
+- **Commit relacionado:** `c012153` Pruebas de la semana 7 revisadas
+
+### Entrada 16 (semana 7): el borrador de las pruebas
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:**
+
+  > **Rol:** eres un tester de Python que usa pytest.
+  >
+  > **Contexto:** estas son las cuatro reglas de la HU-04 y mi tabla de casos revisada (particiones, límites y tablas de decisión).
+  >
+  > **Tarea:** escribe las pruebas en `tests/test_reglas_semana7.py`.
+  >
+  > **Formato y restricciones:** usa `@pytest.mark.parametrize` con un comentario por fila que diga qué caso cubre, `pytest.raises` con el tipo de error y resultados esperados fijos que salgan de la regla, no del código. Usa `tmp_path` para los archivos del comando. No cambies nada de `revisor/`.
+
+  El asistente entregó 33 pruebas, y todas pasaban. Las guardé tal cual en `docs/borrador_ia/`.
+- **Decisión:** Aceptada con cambios
+- **Por qué:** Que pasaran no quería decir que sirvieran. Corregí 5 pruebas: la principal revisaba solo que apareciera `<API_KEY>` en el resultado, y así no se daba cuenta si la clave quedaba a medias. Descarté 4: una probaba la expresión regular por dentro, una dejaba fija la falla de los plurales, una estaba repetida de la semana 6 y otra solo contaba marcas. Conservé 2 y agregué los casos que le faltaban. El detalle está en la sección 2 de `registro_pruebas.md`.
+- **Verificación:** Corrí el borrador contra los 12 errores de la sección 3: 6 pasaban sin que ninguna prueba fallara, entre ellos el de perder la comilla de cierre, que es el que se escapa con `in`. Con mis pruebas, los 12 fallan.
+- **Commit relacionado:** `672593a` (borrador) y `c012153` (pruebas revisadas)
+
+### Entrada 17 (semana 7): corrección de los tres defectos
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** «Para cada defecto que encontró la tabla de casos, uno por uno: escribe primero la prueba, muéstrame que falla y después corrige el código sin cambiar las pruebas que ya existen. Un commit por defecto. Si la corrección toca una expresión regular, mide que un texto largo se siga procesando en menos de un segundo». Las correcciones fueron: contar las tildes y la ñ como letras y agregar «contraseña» a la lista (D-01), aceptar una anotación de tipo entre el nombre y el `=` (D-02), y avisar con un mensaje cuando el archivo no está en UTF-8 (D-03).
+- **Decisión:** Aceptada
+- **Por qué:** Cada corrección arregla solo su caso. En D-02 le puse un largo máximo a lo que va entre corchetes, para no repetir el problema de la semana 6, cuando un patrón se volvió lento con textos largos.
+- **Verificación:** Vi las tres pruebas en rojo antes de corregir. Para D-02 agregué una prueba de velocidad con líneas largas llenas de `:`, `[` y `|`, que tarda milésimas. Pasaron todas las pruebas anteriores sin tocarlas, y actualicé el contrato y el docstring del comando.
+- **Commit relacionado:** `7ba56a9`, `fed90ae` y `8e54bbe`
+
+### Entrada 18 (semana 7): datos sintéticos de la tienda
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** «Genera tres archivos de código Python inventados para una tienda en línea de accesorios para celulares en Neiva, hecha con Flask: configuración, pedidos y notificaciones. Las claves deben decir "prueba", los teléfonos deben empezar por 300 000 00 y ningún nombre puede ser de una persona real. Incluye casos difíciles: tildes, ñ, un apóstrofo, saltos de línea de Windows, un texto vacío, triples comillas en varias líneas y cosas que parecen secretos sin serlo, como un decorador de Flask, una URL con `?token=` y `matriz@pesos.T`».
+- **Decisión:** Aceptada con cambios
+- **Por qué:** El asistente puso una variable `SECRETO_SMS`. Con la regla actual no se tapa, porque «secreto» no está en la lista, y la prueba habría tenido que esperar que la clave quedara a la vista. La cambié por `TOKEN_SMS` y dejé lo de «secreto» como ambigüedad. Además, los datos quedaron dentro de una función que entrega un diccionario nuevo cada vez, en lugar de una variable fija.
+- **Verificación:** Escribí a mano el resultado esperado de los tres archivos antes de correr la prueba, y coincidió. Revisé que ningún nombre, clave ni teléfono fuera real.
+- **Commit relacionado:** `c012153` Pruebas de la semana 7 revisadas
+
+### Entrada 19 (semana 7): romper el código a propósito
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** Le pedí al agente que metiera 12 errores en `filtro_secretos.py` y `cli.py`, uno a la vez, que corriera las pruebas después de cada uno y que lo deshiciera con `git restore`. Lo hizo tres veces: con las pruebas de la semana 6, con el borrador de la IA y con las pruebas de la semana 7.
+- **Decisión:** Aceptada
+- **Por qué:** Con las pruebas de la semana 6, 7 de los 12 errores pasaban sin que nada fallara. Con las de la semana 7 se escapaba uno: quitar el espacio permitido antes de `:` en un diccionario (M10). Le agregué la prueba P33.
+- **Verificación:** Después de cada error, `git status` quedó limpio. En la primera vuelta, Python siguió usando una copia guardada del código dañado (`__pycache__`) después de deshacer un cambio, así que repetí todo con `PYTHONDONTWRITEBYTECODE=1` y los resultados fueron los mismos. La tabla está en la sección 3 de `registro_pruebas.md`.
+- **Commit relacionado:** `5612ef9` Prueba nueva: llave de diccionario con espacio antes de los dos puntos
+
 ## Resumen
 
-| Decisión | Semana 5 | Semana 6 | Total |
-|---|---|---|---|
-| Aceptadas | 2 | 4 | 6 |
-| Aceptadas con cambios | 3 | 3 | 6 |
-| Rechazadas | 2 | 0 | 2 |
+| Decisión | Semana 5 | Semana 6 | Semana 7 | Total |
+|---|---|---|---|---|
+| Aceptadas | 2 | 4 | 2 | 8 |
+| Aceptadas con cambios | 3 | 3 | 3 | 9 |
+| Rechazadas | 2 | 0 | 0 | 2 |
 
 ## Errores que atraparon las pruebas
 
@@ -175,8 +240,12 @@ Asistente usado: Claude (Anthropic), modo chat y agente
 
 **En la semana 6, la prueba de abuso de cada hallazgo.** Ninguna de las 15 pruebas de la semana 5 detectaba los problemas que encontró la revisión, porque todas usaban claves «bien escritas». Las pruebas de abuso nuevas sí los mostraron, y la de H-04 enseñó que la clave quedaba a medias (`"<API_KEY>"cd"`), algo que con solo leer la expresión regular no se ve. La prueba del ReDoS también sirve para el futuro: si alguien vuelve a cambiar el patrón del correo y lo hace lento, falla.
 
+**En la semana 7, la tabla de casos y los errores sembrados.** Escribir a mano el resultado esperado de cada caso destapó tres defectos que ninguna prueba anterior veía: `contraseña` con ñ, la anotación de tipo y el archivo que no está en UTF-8. Romper el código a propósito mostró que con las pruebas de la semana 6 se escapaban 7 de 12 errores, y que el borrador de la IA, con sus 33 pruebas en verde, dejaba pasar 6.
+
 ## Reflexión final
 
 El asistente me ayudó más al escribir las expresiones regulares y al proponer casos de prueba que yo no había pensado, como pasar `bytes` en vez de texto. La prueba del diccionario atrapó su primer error sin que yo tuviera que leer la expresión regular línea por línea. Pero las pruebas solo revisan lo que uno se imagina: tres errores aparecieron cuando probé a mano casos raros, y uno de ellos, el del `print`, dañaba el código que se envía a la IA. En la próxima funcionalidad dedicaría un rato, antes de pedir el código, a escribir casos «tramposos» como esos, y le pediría al asistente que me proponga más casos límite antes de implementar.
 
 En la semana 6 aprendí que una prueba en verde no significa que el código sea seguro: las 15 pruebas pasaban y el filtro dejaba escapar claves en cuatro formas distintas. La segunda revisión con IA encontró esos casos rápido, pero tuve que comprobar cada uno, porque uno era falso positivo y a otro le puso una severidad más baja de la real. También vi que un agente puede hacer que los avisos desaparezcan sin arreglar nada, como cuando subió el largo de línea a 100, y que eso solo se nota leyendo su diff. Y lo que la IA no ve es lo que no le muestro: el `.env.example` faltante lo encontré yo con la lista de revisión, no la IA.
+
+En la semana 7 aprendí a no fiarme de una prueba solo porque pasa. Las 33 del borrador de la IA estaban en verde y aun así dejaban pasar la mitad de los errores que sembré, porque varias revisaban poco (que apareciera la marca, que el código no fuera 0). La pregunta que más me sirvió fue «¿esta prueba fallaría si rompo el código?», y la única forma de contestarla es romperlo de verdad. También aprendí que el resultado esperado tiene que salir de la regla y no del código: si lo hubiera sacado corriendo el código, los tres defectos se habrían quedado como «lo esperado».

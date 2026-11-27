@@ -63,7 +63,7 @@ CLAVE_PASARELA = "<API_KEY>"
 enviar_factura("<CORREO>")
 ```
 
-Si el archivo no existe, sale el mensaje «No se encontró el archivo» y el comando termina con código 1. Si no se le da ningún archivo, explica cómo se usa y termina con código 2.
+Si el archivo no existe o es una carpeta, sale el mensaje «No se encontró el archivo» y el comando termina con código 1. Si el archivo no está guardado en UTF-8, avisa «El archivo no está guardado en UTF-8» y también termina con código 1. Si no se le da ningún archivo, explica cómo se usa y termina con código 2.
 
 También se puede usar la función desde Python:
 
@@ -79,11 +79,13 @@ tapar_secretos('TOKEN = "abc"')   # devuelve 'TOKEN = "<API_KEY>"'
 pytest -v
 ```
 
-Son 27 pruebas, en la carpeta `tests/`. Todas las claves y correos que aparecen en ellas son inventados.
+Son 95 pruebas, en la carpeta `tests/`. Todas las claves, correos y nombres que aparecen en ellas son inventados.
 
-- `test_filtro_secretos.py`: las 15 pruebas de la semana 5 y las pruebas de abuso de la semana 6 (nombres con números, prefijos, triples comillas, comillas escapadas, un texto muy largo y algo que parece correo sin serlo).
+- `test_filtro_secretos.py`: las 15 pruebas de la semana 5, las pruebas de abuso de la semana 6 (nombres con números, prefijos, triples comillas, comillas escapadas, un texto muy largo y algo que parece correo sin serlo) y las de los defectos de la semana 7 (`contraseña` con ñ y la anotación de tipo).
 - `test_configuracion.py`: que `.env.example` exista sin valores y que `.env` siga en `.gitignore`.
-- `test_cli.py`: el comando `python -m revisor`.
+- `test_cli.py`: el comando `python -m revisor`, incluido un archivo que no está en UTF-8.
+- `test_reglas_semana7.py`: 64 pruebas armadas con particiones, valores límite y tablas de decisión. Cada fila tiene un comentario con su código en [registro_pruebas.md](registro_pruebas.md).
+- `datos_sinteticos.py` y `conftest.py`: tres archivos inventados de una tienda de Neiva, que las pruebas reciben con la fixture `archivos_de_la_tienda`.
 
 Para el linter y las dependencias (después de instalar `requirements-dev.txt`):
 
@@ -102,16 +104,21 @@ revisor-seguridad-ia/
 │   ├── cli.py                # lee el archivo y muestra el texto tapado
 │   └── filtro_secretos.py    # la función tapar_secretos (HU-04)
 ├── tests/
+│   ├── conftest.py           # fixture con los datos sintéticos
+│   ├── datos_sinteticos.py   # archivos inventados de la tienda
 │   ├── test_cli.py
 │   ├── test_configuracion.py
-│   └── test_filtro_secretos.py
+│   ├── test_filtro_secretos.py
+│   └── test_reglas_semana7.py
 ├── docs/
+│   ├── borrador_ia/          # borrador de pruebas de la IA (semana 7), sin revisar
 │   ├── contrato_hu04.md      # contrato de la función, de la semana 5
 │   └── revision_ia_semana6.md  # respuesta de la IA en la revisión de la semana 6
 ├── .env.example              # variables que hay que llenar, sin valores
 ├── .gitignore
 ├── bitacora_ia.md            # cómo usé la IA y qué decidí en cada paso
 ├── revision_seguridad.md     # informe de revisión de código y seguridad
+├── registro_pruebas.md       # tabla de casos y pruebas de la IA (semana 7)
 ├── pyproject.toml            # configuración de ruff
 ├── pytest.ini
 ├── requirements.txt          # lo necesario para correr las pruebas

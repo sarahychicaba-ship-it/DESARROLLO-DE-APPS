@@ -1,6 +1,6 @@
 # Contrato de la HU-04: tapar_secretos
 
-Este contrato se escribió en la semana 5, antes del código, y se actualizó en la semana 6 con lo que cambió en la revisión de seguridad.
+Este contrato se escribió en la semana 5, antes del código, y se actualizó en la semana 6 con lo que cambió en la revisión de seguridad y en la semana 7 con los defectos que encontró la tabla de casos.
 
 ## Historia de usuario
 
@@ -44,10 +44,10 @@ Todo lo demás queda exactamente igual, incluidos los saltos de línea.
 - Los nombres con números también cuentan: `token2` y `clave1` se tapan (semana 6).
 - El valor puede tener prefijo (`f"..."`, `b"..."`, `r"..."`), estar entre triples comillas (incluso en varias líneas) o tener comillas escapadas (`"ab\"cd"`); en todos los casos se tapa completo (semana 6).
 - Un valor vacío (`CLAVE = ""`) no se tapa, porque no hay nada que proteger.
-- El nombre se separa en palabras por `_` y por mayúsculas (`CLAVE_PASARELA`, `apiKey`). Solo se tapa si una de esas palabras es `clave`, `key`, `apikey`, `secret`, `token`, `password` o `contrasena`. Por eso `monkey = "banano"` no se tapa, aunque contenga «key».
+- El nombre se separa en palabras por `_` y por mayúsculas (`CLAVE_PASARELA`, `apiKey`). Solo se tapa si una de esas palabras es `clave`, `key`, `apikey`, `secret`, `token`, `password`, `contrasena` o `contraseña`. Las tildes y la ñ cuentan como letras, así que `contraseña` no se parte en dos (semana 7). Por eso `monkey = "banano"` no se tapa, aunque contenga «key».
 - Para que algo cuente como correo, la última parte del dominio debe tener al menos dos letras (`.co`, `.com`). Así `a@b.T`, que en Python es una multiplicación de matrices, queda igual (semana 6).
 - Un correo al final de una frase conserva el punto: `soporte@tienda.com.` queda como `<CORREO>.`.
-- Solo se tapan dos formas: una asignación o un argumento (`CLAVE = "..."`, `password="..."`), donde el nombre empieza la línea o va después de un espacio, `(`, `,` o `.`, y una llave de diccionario entre comillas (`"api_key": "..."`). Un texto que solo menciona la palabra, como `print("clave: " + x)`, queda igual.
+- Solo se tapan dos formas: una asignación o un argumento (`CLAVE = "..."`, `password="..."`, también con anotación de tipo como `TOKEN: str = "..."`, semana 7), donde el nombre empieza la línea o va después de un espacio, `(`, `,` o `.`, y una llave de diccionario entre comillas (`"api_key": "..."`). Un texto que solo menciona la palabra, como `print("clave: " + x)`, queda igual. En la llave de diccionario puede haber espacios antes y después de los dos puntos.
 - Error: si lo que recibe no es texto (`None`, un número o `bytes`), lanza `TypeError` con el mensaje `El código debe ser texto (str)`.
 
 **Ejemplos (entrada → salida)**
@@ -66,3 +66,10 @@ Todo lo demás queda exactamente igual, incluidos los saltos de línea.
 - No tapa una clave partida en varias cadenas o entre paréntesis (`CLAVE = ("abc" "def")`). Está en los pendientes de `revision_seguridad.md`.
 - No encuentra claves que no estén asignadas a un nombre conocido, por ejemplo una clave suelta dentro de una URL o comparada con `==` (`if token == "abc"`). Para eso el diseño usa detect-secrets, que se agregará después.
 - No tapa teléfonos, nombres ni direcciones de clientes. La cliente los nombró en la entrevista, pero los criterios de la HU-04 solo hablan de claves y correos; queda como pregunta para la cliente.
+
+## El comando `python -m revisor` (semanas 6 y 7)
+
+- Con un solo archivo guardado en UTF-8, muestra su texto tapado y termina con código 0. Un archivo vacío no muestra nada.
+- Si la ruta no existe o es una carpeta, dice «No se encontró el archivo» y termina con código 1.
+- Si el archivo no está guardado en UTF-8, dice «El archivo no está guardado en UTF-8» y termina con código 1 (semana 7).
+- Si no recibe exactamente un archivo, muestra cómo se usa y termina con código 2.
