@@ -1,33 +1,69 @@
+"""HU-04: tapar claves y correos antes de enviar el código a la IA."""
 import re
 
+MARCA_CLAVE = "<API_KEY>"
+MARCA_CORREO = "<CORREO>"
+ERROR_NO_ES_TEXTO = "El código debe ser texto (str)"
+
+# Palabras que, dentro del nombre de una variable o llave, indican que su valor es secreto.
 PALABRAS_DE_SECRETO = {"clave", "key", "apikey", "secret", "token", "password", "contrasena"}
 
+# Asignación o argumento: CLAVE = "x", password="x", self.token = "x".
+# El nombre debe empezar la línea o ir después de un espacio, "(", "," o ".",
+# para no confundirlo con una palabra dentro de un texto, como en print("clave: " + x).
+ASIGNACION = re.compile(
+    r"(?m)(?P<antes>(?:^|(?<=[\s(,.]))(?P<nombre>[A-Za-z_]\w*)\s*=\s*(?P<q>[\"']))[^\"'\n]+(?P=q)"
+)
+# Llave de diccionario entre comillas: "api_key": "x".
+LLAVE_DE_DICCIONARIO = re.compile(
+    r"(?P<antes>(?P<q0>[\"'])(?P<nombre>[A-Za-z_]\w*)(?P=q0)\s*:\s*(?P<q>[\"']))[^\"'\n]+(?P=q)"
+)
+CORREO = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+# Separa un nombre en palabras por "_" y por mayúsculas: CLAVE_PASARELA, apiKey.
+PALABRA_DEL_NOMBRE = re.compile(r"[A-Z]?[a-z0-9]+|[A-Z]+(?![a-z])")
 
-def es_nombre_de_secreto(nombre):
-    palabras = re.findall(r"[A-Z]?[a-z0-9]+|[A-Z]+(?![a-z])", nombre)
-    return any(p.lower() in PALABRAS_DE_SECRETO for p in palabras)
+
+def es_nombre_de_secreto(nombre: str) -> bool:
+    """Dice si un nombre de variable o de llave corresponde a una clave.
+
+    Args:
+        nombre: Nombre como aparece en el código, por ejemplo "CLAVE_PASARELA".
+
+    Returns:
+        True si alguna de sus palabras está en PALABRAS_DE_SECRETO.
+        "monkey" da False aunque contenga "key", porque es una sola palabra.
+    """
+    palabras = PALABRA_DEL_NOMBRE.findall(nombre)
+    return any(palabra.lower() in PALABRAS_DE_SECRETO for palabra in palabras)
 
 
-def tapar_secretos(codigo):
+def _tapar_valor_si_es_secreto(coincidencia: re.Match) -> str:
+    """Cambia el valor por MARCA_CLAVE si el nombre es de una clave; si no, lo deja igual."""
+    if not es_nombre_de_secreto(coincidencia.group("nombre")):
+        return coincidencia.group(0)
+    return coincidencia.group("antes") + MARCA_CLAVE + coincidencia.group("q")
+
+
+def tapar_secretos(codigo: str) -> str:
+    """Devuelve el código con las claves y los correos tapados.
+
+    Args:
+        codigo: Texto de un archivo de Python del pull request.
+
+    Returns:
+        Un texto nuevo, igual al original salvo por los valores de clave,
+        que quedan como "<API_KEY>" (con sus comillas), y los correos, que
+        quedan como "<CORREO>".
+
+    Raises:
+        TypeError: Si codigo no es str.
+
+    Example:
+        >>> tapar_secretos('CLAVE_PASARELA = "pk_prueba_51Hx"')
+        'CLAVE_PASARELA = "<API_KEY>"'
+    """
     if not isinstance(codigo, str):
-        raise TypeError("El código debe ser texto (str)")
-
-    def reemplazar(m):
-        if es_nombre_de_secreto(m.group("nombre")):
-            return m.group("antes") + "<API_KEY>" + m.group("q")
-        return m.group(0)
-
-    # Asignación o argumento: CLAVE = "x", password="x", self.token = "x"
-    codigo = re.sub(
-        r"(?m)(?P<antes>(?:^|(?<=[\s(,.]))(?P<nombre>[A-Za-z_]\w*)\s*=\s*(?P<q>[\"']))[^\"'\n]+(?P=q)",
-        reemplazar,
-        codigo,
-    )
-    # Llave de diccionario entre comillas: "api_key": "x"
-    codigo = re.sub(
-        r"(?P<antes>(?P<q0>[\"'])(?P<nombre>[A-Za-z_]\w*)(?P=q0)\s*:\s*(?P<q>[\"']))[^\"'\n]+(?P=q)",
-        reemplazar,
-        codigo,
-    )
-    codigo = re.sub(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", "<CORREO>", codigo)
-    return codigo
+        raise TypeError(ERROR_NO_ES_TEXTO)
+    codigo = ASIGNACION.sub(_tapar_valor_si_es_secreto, codigo)
+    codigo = LLAVE_DE_DICCIONARIO.sub(_tapar_valor_si_es_secreto, codigo)
+    return CORREO.sub(MARCA_CORREO, codigo)
