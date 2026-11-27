@@ -16,14 +16,21 @@ PALABRAS_DE_SECRETO = {
 # abrió, y las secuencias escapadas como \" cuentan como parte del valor.
 VALOR = r"(?:\\.|(?!(?P=q))[^\\\n])+"
 
+# Anotación de tipo opcional entre el nombre y el "=": TOKEN: str = "x" o
+# clave: str | None = "x". Lo que va entre corchetes tiene un largo máximo para
+# que una línea larga sin "]" no vuelva a hacer lento el filtro (como en H-05).
+TIPO = r"[\w.]+(?:\[[^\]\n]{0,80}\])?"
+ANOTACION = rf"(?:\s*:\s*{TIPO}(?:\s*\|\s*{TIPO})*)?"
+
 # Inicio de una asignación o argumento: CLAVE = "x", password="x",
 # self.token = "x", TOKEN = b"x". La cadena puede tener prefijo (f, b, r, u o dos
 # de ellos, como rb). El nombre debe empezar la línea o ir después de un espacio,
 # "(", "," o ".", para no confundirlo con una palabra dentro de un texto, como en
 # print("clave: " + x).
 INICIO_DE_ASIGNACION = (
-    r"(?m)(?P<antes>(?:^|(?<=[\s(,.]))(?P<nombre>[A-Za-z_]\w*)\s*=\s*"
-    r"[rRbBuUfF]{0,2}"
+    r"(?m)(?P<antes>(?:^|(?<=[\s(,.]))(?P<nombre>[A-Za-z_]\w*)"
+    + ANOTACION
+    + r"\s*=\s*[rRbBuUfF]{0,2}"
 )
 # Asignación con comillas sencillas o dobles, en una sola línea.
 ASIGNACION = re.compile(INICIO_DE_ASIGNACION + r"(?P<q>[\"']))" + VALOR + r"(?P=q)")

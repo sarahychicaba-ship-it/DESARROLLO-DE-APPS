@@ -138,3 +138,16 @@ def test_tapa_una_contrasena_escrita_con_enie():
     codigo = 'contraseña = "x1"\nCONTRASEÑA_TIENDA = "y2"'
     esperado = 'contraseña = "<API_KEY>"\nCONTRASEÑA_TIENDA = "<API_KEY>"'
     assert tapar_secretos(codigo) == esperado
+
+
+def test_tapa_una_clave_con_anotacion_de_tipo():
+    codigo = 'TOKEN: str = "abc"\nclave_envios: str | None = "x"'
+    esperado = 'TOKEN: str = "<API_KEY>"\nclave_envios: str | None = "<API_KEY>"'
+    assert tapar_secretos(codigo) == esperado
+
+
+def test_una_linea_larga_con_dos_puntos_sigue_siendo_rapida():
+    codigo = "x: y[" * 40_000 + "\n" + "a: b | " * 40_000
+    inicio = time.perf_counter()
+    assert tapar_secretos(codigo) == codigo
+    assert time.perf_counter() - inicio < 1
