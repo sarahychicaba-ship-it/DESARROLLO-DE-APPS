@@ -86,4 +86,12 @@ Asistente usado: Claude (Anthropic), modo chat y agente
 | Aceptadas con cambios | 3 |
 | Rechazadas | 2 |
 
-Lo que más me sirvió fue escribir las pruebas antes: la del diccionario atrapó el primer error de la IA sin que yo tuviera que leer la expresión regular. Pero también aprendí que las pruebas solo revisan lo que uno pensó. Los tres errores más raros (el «monkey», el punto final y el `print`) los encontré probando a mano casos que no estaban en la lista, y a cada uno le escribí su prueba antes de corregirlo.
+## Errores que atraparon las pruebas
+
+**La prueba del diccionario.** La primera implementación del asistente solo buscaba claves escritas con `=`, como en `CLAVE = "x"`. La prueba `test_tapa_clave_en_un_diccionario_con_comillas_simples_y_mayusculas`, escrita antes del código, falló porque `{'Api_Key': 'abc123'}` seguía mostrando la clave real. Esa clave habría llegado a la IA. Lo corregí agregando una regla aparte para las llaves de diccionario entre comillas, y la prueba pasó sin cambiarla (entradas 2 y 4).
+
+**Tres errores que encontré probando a mano.** El nombre «monkey» se tapaba como si fuera una clave, el punto final después de un correo se perdía y `print("clave: " + x)` quedaba dañado. Ninguna prueba los cubría, así que a cada uno le escribí primero su prueba, la vi fallar en su propio commit (`d062b0c` y `fb01acc`) y después corregí el código (entradas 3 y 4). No modifiqué ni borré ninguna prueba que ya existiera.
+
+## Reflexión final
+
+El asistente me ayudó más al escribir las expresiones regulares y al proponer casos de prueba que yo no había pensado, como pasar `bytes` en vez de texto. La prueba del diccionario atrapó su primer error sin que yo tuviera que leer la expresión regular línea por línea. Pero las pruebas solo revisan lo que uno se imagina: tres errores aparecieron cuando probé a mano casos raros, y uno de ellos, el del `print`, dañaba el código que se envía a la IA. En la próxima funcionalidad dedicaría un rato, antes de pedir el código, a escribir casos «tramposos» como esos, y le pediría al asistente que me proponga más casos límite antes de implementar.
