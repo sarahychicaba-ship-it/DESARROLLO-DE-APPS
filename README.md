@@ -66,7 +66,8 @@ Todo lo demás queda exactamente igual, incluidos los saltos de línea.
 ### Lo que no hace (todavía)
 
 - No decide qué archivos se envían. Dejar por fuera `.env` y `.db` (escenario 2 de la HU-04 y escenario 2 de la HU-03) será otra función.
-- No encuentra claves que no estén asignadas a un nombre conocido, por ejemplo una clave suelta dentro de una URL. Para eso el diseño usa detect-secrets, que se agregará después.
+- No encuentra claves que no estén asignadas a un nombre conocido, por ejemplo una clave suelta dentro de una URL o comparada con `==` (`if token == "abc"`). Para eso el diseño usa detect-secrets, que se agregará después.
+- No tapa teléfonos, nombres ni direcciones de clientes. La cliente los nombró en la entrevista, pero los criterios de la HU-04 solo hablan de claves y correos; queda como pregunta para la cliente.
 
 ## Cómo ejecutar las pruebas
 

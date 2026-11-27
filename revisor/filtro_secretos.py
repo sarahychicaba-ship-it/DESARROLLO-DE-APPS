@@ -14,11 +14,18 @@ def tapar_secretos(codigo):
 
     def reemplazar(m):
         if es_nombre_de_secreto(m.group("nombre")):
-            return m.group("antes") + m.group("q") + "<API_KEY>" + m.group("q")
+            return m.group("antes") + "<API_KEY>" + m.group("q")
         return m.group(0)
 
+    # Asignación o argumento: CLAVE = "x", password="x", self.token = "x"
     codigo = re.sub(
-        r"(?P<antes>(?P<nombre>[A-Za-z_]\w*)[\"']?\s*[:=]\s*)(?P<q>[\"'])(?P<valor>[^\"'\n]+)(?P=q)",
+        r"(?m)(?P<antes>(?:^|(?<=[\s(,.]))(?P<nombre>[A-Za-z_]\w*)\s*=\s*(?P<q>[\"']))[^\"'\n]+(?P=q)",
+        reemplazar,
+        codigo,
+    )
+    # Llave de diccionario entre comillas: "api_key": "x"
+    codigo = re.sub(
+        r"(?P<antes>(?P<q0>[\"'])(?P<nombre>[A-Za-z_]\w*)(?P=q0)\s*:\s*(?P<q>[\"']))[^\"'\n]+(?P=q)",
         reemplazar,
         codigo,
     )
