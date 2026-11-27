@@ -129,3 +129,12 @@ def test_sigue_tapando_correos_con_dominio_de_dos_letras_o_mas():
     codigo = "soporte = ana@smartfix.co\nventas = luis@correo.empresa.com.co"
     esperado = "soporte = <CORREO>\nventas = <CORREO>"
     assert tapar_secretos(codigo) == esperado
+
+
+# Defectos encontrados al armar la tabla de casos de la semana 7
+
+
+def test_tapa_una_contrasena_escrita_con_enie():
+    codigo = 'contraseña = "x1"\nCONTRASEÑA_TIENDA = "y2"'
+    esperado = 'contraseña = "<API_KEY>"\nCONTRASEÑA_TIENDA = "<API_KEY>"'
+    assert tapar_secretos(codigo) == esperado

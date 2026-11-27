@@ -9,6 +9,7 @@ ERROR_NO_ES_TEXTO = "El código debe ser texto (str)"
 # es secreto.
 PALABRAS_DE_SECRETO = {
     "clave", "key", "apikey", "secret", "token", "password", "contrasena",
+    "contraseña",
 }
 
 # Contenido de una cadena de una línea: cualquier carácter menos la comilla que la
@@ -42,8 +43,13 @@ LLAVE_DE_DICCIONARIO = re.compile(
 # Además, la última parte del dominio (.co, .com) debe tener al menos dos letras.
 CORREO = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}\b")
 # Separa un nombre en palabras por "_", por mayúsculas y por números:
-# CLAVE_PASARELA, apiKey, token2.
-PALABRA_DEL_NOMBRE = re.compile(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])|[0-9]+")
+# CLAVE_PASARELA, apiKey, token2. Las letras del español (tildes y ñ) cuentan
+# como letras, para que "contraseña" no se parta en "contrase" y "a".
+MAYUSCULA = "A-ZÁÉÍÓÚÜÑ"
+MINUSCULA = "a-záéíóúüñ"
+PALABRA_DEL_NOMBRE = re.compile(
+    rf"[{MAYUSCULA}]?[{MINUSCULA}]+|[{MAYUSCULA}]+(?![{MINUSCULA}])|[0-9]+"
+)
 
 
 def es_nombre_de_secreto(nombre: str) -> bool:
