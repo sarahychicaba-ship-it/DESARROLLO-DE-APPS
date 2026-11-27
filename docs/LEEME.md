@@ -14,7 +14,7 @@
 | 4. Código | [contrato_hu04.md](contrato_hu04.md), [../revision_seguridad.md](../revision_seguridad.md) y [revision_ia_semana6.md](revision_ia_semana6.md) | Contrato de la HU-04, informe de revisión de seguridad y respuesta de la IA en la revisión |
 | 5. Pruebas | [../registro_pruebas.md](../registro_pruebas.md) y [borrador_ia/](borrador_ia) | Tabla de casos, revisión del borrador de pruebas de la IA y errores sembrados |
 | Todos | [../bitacora_ia.md](../bitacora_ia.md) | Bitácora de uso de IA de las semanas 5 a 7 y de la entrega final |
-| Final | [../informe_final.pdf](../informe_final.pdf) | Informe final del proyecto integrador |
+| Final | [../informe_final.pdf](../informe_final.pdf) y [sustentacion.pdf](sustentacion.pdf) | Informe final del proyecto integrador y diapositivas de la sustentación |
 
 El módulo 6 (despliegue y operación) no hace parte de esta entrega, por indicación del docente.
 

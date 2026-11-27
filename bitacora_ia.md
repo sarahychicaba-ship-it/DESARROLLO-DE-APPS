@@ -224,13 +224,32 @@ Asistente usado: Claude (Anthropic), modo chat y agente
 - **Verificación:** Después de cada error, `git status` quedó limpio. En la primera vuelta, Python siguió usando una copia guardada del código dañado (`__pycache__`) después de deshacer un cambio, así que repetí todo con `PYTHONDONTWRITEBYTECODE=1` y los resultados fueron los mismos. La tabla está en la sección 3 de `registro_pruebas.md`.
 - **Commit relacionado:** `5612ef9` Prueba nueva: llave de diccionario con espacio antes de los dos puntos
 
+### Entrada 20 (entrega final): informe final y diapositivas
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:**
+
+  > **Rol:** eres un compañero que revisa informes técnicos y me ayuda a organizar una sustentación.
+  >
+  > **Contexto:** te doy la plantilla del informe final del seminario, la tarea con su rúbrica, mis documentos de las semanas 1 a 4 y mi repositorio con la bitácora, `revision_seguridad.md` y `registro_pruebas.md`. El docente dijo que la parte de despliegue (módulo 6) no va.
+  >
+  > **Tarea:** ayúdame a armar el borrador del informe con las 8 secciones y la estructura de 8 diapositivas. Usa solo casos y cifras que estén en mis documentos o en mi repositorio, cada uno con su enlace o su commit.
+  >
+  > **Formato y restricciones:** lenguaje sencillo, sin palabras complicadas. No inventes casos de verificación ni datos, y no uses datos personales reales.
+
+  El asistente armó el borrador del informe con 5 casos de verificación de fases distintas y las 8 diapositivas, con capturas de la demo y de las pruebas.
+- **Decisión:** Aceptada con cambios
+- **Por qué:** Al revisar el borrador contra mis documentos encontré dos errores. En el caso 3 decía que el problema de `monkey` apareció al corregir el diccionario, cuando venía de la primera versión (entradas 3 y 4). Y en el caso 1 la frase de la cliente estaba incompleta. Los corregí con la bitácora de la semana 5 y con la transcripción.
+- **Verificación:** Comprobé que cada commit citado existe con `git cat-file -e` y volví a correr las cifras: `pytest` (95 pruebas), la cobertura con pytest-cov (100 % en `filtro_secretos.py` y `cli.py`), `ruff check .`, los 12 errores sembrados y `verificar_citas.py` con el borrador y con la versión corregida. Las capturas de las diapositivas son de salidas reales de esos comandos.
+- **Commit relacionado:** el de este informe
+
 ## Resumen
 
-| Decisión | Semana 5 | Semana 6 | Semana 7 | Total |
-|---|---|---|---|---|
-| Aceptadas | 2 | 4 | 2 | 8 |
-| Aceptadas con cambios | 3 | 3 | 3 | 9 |
-| Rechazadas | 2 | 0 | 0 | 2 |
+| Decisión | Semana 5 | Semana 6 | Semana 7 | Final | Total |
+|---|---|---|---|---|---|
+| Aceptadas | 2 | 4 | 2 | 0 | 8 |
+| Aceptadas con cambios | 3 | 3 | 3 | 1 | 10 |
+| Rechazadas | 2 | 0 | 0 | 0 | 2 |
 
 ## Errores que atraparon las pruebas
 
